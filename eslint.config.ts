@@ -13,6 +13,50 @@ import prettierPlugin from 'eslint-plugin-prettier'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 import customRules from 'eslint-plugin-custom-rules'
+import type { Linter } from 'eslint'
+
+// Primer React components that have a house replacement, so new code can't reintroduce them.
+const primerHouseComponents = [
+  { name: 'IconButton', replacement: '@/frame/components/ui/IconButton' },
+  { name: 'Banner', replacement: '@/frame/components/ui/Banner' },
+  { name: 'Flash', replacement: '@/frame/components/ui/Banner' },
+  { name: 'SegmentedControl', replacement: '@/frame/components/ui/SegmentedControl' },
+  { name: 'UnderlineNav', replacement: '@/frame/components/ui/UnderlineNav' },
+  { name: 'Link', replacement: '@/frame/components/Link' },
+]
+
+// Flat config replaces rule options per block instead of merging them,
+// so file overrides call this with an allow list to keep every other ban.
+function restrictedImports(allow: string[] = []): Linter.RuleEntry {
+  return [
+    'error',
+    {
+      paths: [
+        ...primerHouseComponents
+          .filter(({ name }) => !allow.includes(name))
+          .map(({ name, replacement }) => ({
+            name: '@primer/react',
+            importNames: [name],
+            message: `Use ${replacement} instead. Docs replaces Primer React with house and Primer Brand components.`,
+          })),
+        {
+          name: '@primer/react/experimental',
+          message:
+            'Do not use Primer React experimental components. Build a local component with Primer Brand tokens instead.',
+        },
+        ...(allow.includes('@gr2m/gray-matter')
+          ? []
+          : [
+              {
+                name: '@gr2m/gray-matter',
+                message:
+                  'Import from @/frame/lib/gray-matter instead. It stops frontmatter from running JavaScript.',
+              },
+            ]),
+      ],
+    },
+  ]
+}
 
 export default [
   {
@@ -46,6 +90,8 @@ export default [
         typescript: true,
         node: true,
       },
+      // Maps Primer components to DOM elements for the github and jsx-a11y rules
+      ...primerReact.configs.recommended.settings,
     },
     plugins: {
       github,
@@ -72,6 +118,10 @@ export default [
 
       // TypeScript ESLint recommended rules
       ...tseslint.configs.recommended.rules,
+
+      // Primer React recommended extends plugin:github/react, which flat config does not apply.
+      // Keep before jsx-a11y recommended so its jsx-a11y rule settings win, as in the eslintrc extends order.
+      ...github.getFlatConfigs().react.rules,
 
       // Primer React recommended rules
       ...primerReact.configs.recommended.rules,
@@ -103,6 +153,10 @@ export default [
       // Custom rules
       'custom-rules/use-custom-logger': 'error',
 
+      // Disallow dangerouslySetInnerHTML; render trusted HTML via RenderedHTML /
+      // renderHTMLString or a hast tree instead (github/docs-engineering#6619).
+      'custom-rules/no-dangerously-set-inner-html': 'error',
+
       // Prevent direct res.redirect() usage — use res.safeRedirect() instead
       // to avoid open redirect vulnerabilities via protocol-relative URLs.
       'no-restricted-syntax': [
@@ -112,6 +166,8 @@ export default [
           message: 'Use res.safeRedirect() instead of res.redirect() to prevent open redirects.',
         },
       ],
+
+      'no-restricted-imports': restrictedImports(),
     },
   },
 
@@ -184,7 +240,6 @@ export default [
   // Remove directories from this list as they are migrated
   {
     files: [
-      'src/ai-tools/**/*.{ts,js}',
       'src/article-api/**/*.{ts,js}',
       'src/audit-logs/**/*.{ts,js}',
       'src/color-schemes/**/*.{ts,js}',
@@ -192,7 +247,6 @@ export default [
       'src/events/components/**/*.{ts,js}',
       'src/fixtures/**/*.{ts,js}',
       'src/journeys/**/*.{ts,js}',
-      'src/metrics/**/*.{ts,js}',
       'src/observability/lib/handle-package-not-found.ts',
     ],
     rules: {
@@ -228,6 +282,54 @@ export default [
     ],
     rules: {
       'import/no-namespace': 'off',
+    },
+  },
+
+  // Allow role="list" on list-style:none <ul>/<ol> elements in these components.
+  // Chromium drops the implicit `list`/`listitem` roles from the accessibility tree
+  // when list-style:none is set, so NVDA/JAWS lose list semantics and the item count;
+  // role="list" on the <ul>/<ol> and role="listitem" on each <li> restore them and are not
+  // actually redundant here. See github/accessibility-audits#16815.
+  {
+    files: [
+      'src/frame/components/ui/MiniTocs/MiniTocs.tsx',
+      'src/landings/components/TableOfContents.tsx',
+      'src/frame/components/GenericError.tsx',
+      'src/frame/components/page-footer/LegalFooter.tsx',
+      'src/landings/components/ProductSelectionCard.tsx',
+      'src/release-notes/components/GHESReleaseNotes.tsx',
+      'src/landings/components/journey/JourneyLearningTracks.tsx',
+      'src/frame/components/ui/UnderlineNav/UnderlineNav.tsx',
+    ],
+    rules: {
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        { nav: ['navigation'], ul: ['list'], ol: ['list'], li: ['listitem'] },
+      ],
+    },
+  },
+
+  // The search modal still uses Primer React IconButton and Banner until it moves to house components.
+  // Each file allows only the names it imports, and new search files get the full rule.
+  // Delete these blocks when the search modal stops importing them.
+  {
+    files: ['src/search/components/input/SearchOverlay.tsx'],
+    rules: {
+      'no-restricted-imports': restrictedImports(['IconButton', 'Banner']),
+    },
+  },
+  {
+    files: ['src/search/components/input/AskAIResults.tsx'],
+    rules: {
+      'no-restricted-imports': restrictedImports(['IconButton']),
+    },
+  },
+
+  // The wrapper is the only file that may import gray-matter directly.
+  {
+    files: ['src/frame/lib/gray-matter.ts'],
+    rules: {
+      'no-restricted-imports': restrictedImports(['@gr2m/gray-matter']),
     },
   },
 

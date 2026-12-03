@@ -14,6 +14,8 @@ versions:
 children:
   - /about-monitoring-your-instance
   - /about-the-monitor-dashboards
+  - /monitoring-your-instance-with-ghe-monitor
+  - /analyze-git-traffic
   - /recommended-alert-thresholds
   - /opentelemetry-metrics
   - /collectd-metrics

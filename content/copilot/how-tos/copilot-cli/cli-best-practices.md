@@ -27,21 +27,13 @@ This article provides tips for getting the most out of {% data variables.copilot
 
 ### Use custom instructions files
 
-{% data variables.copilot.copilot_cli_short %} automatically reads instructions from multiple locations, allowing you to define organization-wide standards and repository-specific conventions.
+{% data variables.copilot.copilot_cli_short %} automatically combines applicable user-level, repository, and path-specific instructions. Use repository instructions for project conventions and user-level instructions for preferences that should apply across projects.
 
-**Supported locations (in order of discovery):**
-
-| Location                                    | Scope                 |
-|---------------------------------------------|-----------------------|
-| `~/.copilot/copilot-instructions.md`        | All sessions (global) |
-| `.github/copilot-instructions.md`           | Repository            |
-| `.github/instructions/**/*.instructions.md` | Repository (modular)  |
-| `AGENTS.md` (in Git root or cwd)            | Repository            |
-| `{% data variables.product.prodname_copilot_short %}.md`, `GEMINI.md`, `CODEX.md` | Repository |
+For the complete list of supported locations and details about discovery, file references, and how multiple instruction files interact, see [AUTOTITLE](/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions).
 
 #### Best practice
 
-Repository instructions **always take precedence** over global instructions. Use this to enforce team conventions. For example, this is a simple `.github/copilot-instructions.md` file.
+Avoid conflicting instructions. For example, this is a simple `.github/copilot-instructions.md` file.
 
 ```markdown
 ## Build Commands
@@ -63,11 +55,11 @@ Repository instructions **always take precedence** over global instructions. Use
 > [!TIP]
 > Keep instructions concise and actionable. Lengthy instructions can dilute effectiveness.
 
-For more information, see [AUTOTITLE](/copilot/concepts/prompting/response-customization?tool=webui).
+For more information, see [AUTOTITLE](/copilot/concepts/prompting-and-context/custom-instructions).
 
 ### Configure allowed tools
 
-Manage which tools {% data variables.product.prodname_copilot_short %} can run without asking for permission. When {% data variables.product.prodname_copilot_short %} requests permission for an action, you can typically choose either to allow it just this time, or allow the tool to be used for the rest of the CLI session.
+Manage which tools {% data variables.product.prodname_copilot_short %} can use without asking for your permission. In manual approval mode, requests that aren't already allowed prompt you for approval. These can include running commands, editing files, or accessing URLs. When prompted, you can typically choose to allow the action just this once, or to allow that tool for the rest of the session. Use `/permissions show` to check your mode or `/permissions manual` to choose manual approval.
 
 To reset previously approved tools, use:
 
@@ -88,23 +80,25 @@ copilot --allow-tool='shell(git:*)' --deny-tool='shell(git push)'
 * `shell(npm run test:*)` — Allow npm test commands
 * `write` — Allow file writes
 
+For more information about allowing and denying permission for specific tools, see [AUTOTITLE](/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools#allowing-or-denying-permission-for-specific-tools).
+
 ### Select your preferred model
 
 Use `/model` to choose from available models based on your task complexity:
 
 | Model | Best For | Tradeoffs |
 | ----- | -------- | --------- |
-| **Auto** | Reduced rate limiting and lower latency and errors | See [AUTOTITLE](/copilot/concepts/auto-model-selection#auto-model-selection-in-github-copilot-cli)|
-| **Claude Opus 4.5** (default) | Complex architecture, difficult debugging, nuanced refactoring | Most capable but more costly |
-| **Claude Sonnet 4.5** | Day-to-day coding, most routine tasks | Fast, cost-effective, handles most work well |
-| **GPT-5.2 Codex** | Code generation, code review, straightforward implementations | Excellent for reviewing code produced by other models |
+| **{% data variables.copilot.copilot_fusion_short %}** | Offers multiple effort levels to let you prioritize the quality, cost, and capability tradeoffs that the system prioritizes for each prompt. | See [AUTOTITLE](/copilot/concepts/models/copilot-fusion) |
+| **{% data variables.copilot.claude_opus_55 %}** | Complex architecture, difficult debugging, nuanced refactoring | Most capable but more costly |
+| **{% data variables.copilot.claude_sonnet_5 %}** | Day-to-day coding, most routine tasks | Fast, cost-effective, handles most work well |
+| **{% data variables.copilot.gpt_53_codex %}** | Code generation, code review, straightforward implementations | Excellent for reviewing code produced by other models |
 
 **Recommendations:**
 
-* **Auto** intelligently chooses models based on real time system health and model performance, reducing rate limiting and providing lower latency and errors.
-* **Opus 4.5** is ideal for tasks requiring deep reasoning, complex system design, subtle bug investigation, or extensive context understanding.
-* **Switch to Sonnet 4.5** for routine tasks where speed and cost efficiency matter—it handles the majority of everyday coding effectively.
-* **Use Codex** for high-volume code generation and as a second opinion for reviewing code produced by other models.
+* **{% data variables.copilot.copilot_fusion_short %}** is an advanced runtime model router and orchestrator. It chooses models and execution patterns for your task, then returns a single response.
+* **{% data variables.copilot.claude_opus_55 %}** is ideal for tasks requiring deep reasoning, complex system design, subtle bug investigation, or extensive context understanding.
+* **Switch to {% data variables.copilot.claude_sonnet_5 %}** for routine tasks where speed and cost efficiency matter—it handles the majority of everyday coding effectively.
+* **Use {% data variables.copilot.gpt_53_codex %}** for high-volume code generation and as a second opinion for reviewing code produced by other models.
 
 You can switch models mid-session with `/model` as task complexity changes.
 
@@ -122,7 +116,13 @@ You can configure {% data variables.copilot.copilot_cli_short %} to use your own
 * Cost estimates are hidden when using your own provider. Token usage (input, output, and cache counts) is still displayed.
 * `/delegate` only works if you are also signed in to {% data variables.product.github %}. It transfers the session to {% data variables.product.github %}'s server-side {% data variables.product.prodname_copilot_short %}, not your provider.
 
-See [Using your own model provider](/copilot/concepts/agents/copilot-cli/about-copilot-cli#using-your-own-model-provider).
+See [Using your own model provider](/copilot/concepts/copilot-surfaces/copilot-cli#using-your-own-model-provider).
+
+### Set {% data variables.product.prodname_ai_credit_singular %} session limits
+
+You can cap the amount of {% data variables.product.prodname_ai_credits_short %} that {% data variables.product.prodname_copilot_short %} can spend on a single session so that long-running or complex tasks don't consume more resources than you expect. See [AUTOTITLE](/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit).
+
+For more information on how to optimize your {% data variables.product.prodname_ai_credits_short %} usage generally, see [AUTOTITLE](/copilot/tutorials/optimize-ai-usage).
 
 ## 2. Plan before you code
 
@@ -235,7 +235,7 @@ For best results on complex tasks:
 To view information about the current CLI session, enter:
 
 ```copilot
-/session
+/session info
 ```
 
 To view a list of any session checkpoints, enter:
@@ -337,7 +337,9 @@ Pair with {% data variables.copilot.copilot_cli_short %} to develop tests.
 
 ### Code review assistance
 
-* ``/review Use Opus 4.5 and Codex 5.2 to review the changes in my current branch against `main`. Focus on potential bugs and security issues.``
+* ``/security-review Review my current local changes for security issues. Prioritize high-severity findings and suggest remediations I can apply before opening a pull request.``
+* ``/review Use {% data variables.copilot.claude_opus_55 %} and {% data variables.copilot.gpt_53_codex %} to review the changes in my current branch against `main`. Focus on potential bugs and security issues.``
+* Triage high-severity findings first, validate your fixes, then continue through your normal pull request review workflow.
 
 ### Git operations
 
@@ -434,9 +436,9 @@ Then fix each issue one by one, checking them off as you go.
 
 ### Autonomous task completion
 
-Switch into autopilot mode to allow {% data variables.product.prodname_copilot_short %} to work autonomously on a task until it is complete. This is ideal for long-running tasks that don't require constant supervision. For more information, see [AUTOTITLE](/copilot/concepts/agents/copilot-cli/autopilot).
+Switch into autopilot mode to allow {% data variables.product.prodname_copilot_short %} to work autonomously on a task until it is complete. This is ideal for long-running tasks that don't require constant supervision. For more information, see [AUTOTITLE](/copilot/how-tos/copilot-cli/use-copilot-cli/use-autopilot-mode).
 
-Optionally, you can usually speed up large tasks by using the `/fleet` slash command at the start of your prompt to allow {% data variables.product.prodname_copilot_short %} to break the task into parallel subtasks that are run by subagents. For more information, see [AUTOTITLE](/copilot/concepts/agents/copilot-cli/fleet).
+Optionally, you can usually speed up large tasks by using the `/fleet` slash command at the start of your prompt to allow {% data variables.product.prodname_copilot_short %} to break the task into parallel subtasks that are run by subagents. For more information, see [AUTOTITLE](/copilot/how-tos/copilot-cli/use-copilot-cli/speed-up-task-completion).
 
 ## 7. Team guidelines
 
@@ -455,7 +457,7 @@ Optionally, you can usually speed up large tasks by using the `/fleet` slash com
 
 ### Security considerations
 
-* {% data variables.copilot.copilot_cli_short %} requires explicit approval for potentially destructive operations.
+* Review your permission mode and tool permissions before starting work. Automatic approval can allow potentially destructive operations without individual prompts.
 * Review all proposed changes before accepting.
 * Use permission allowlists judiciously.
 * Never commit secrets. {% data variables.product.prodname_copilot_short %} is designed to avoid this, but always verify.
@@ -514,7 +516,7 @@ Here is what you will learn:
 
 ## Further reading
 
-* [AUTOTITLE](/copilot/concepts/agents/about-copilot-cli)
-* [AUTOTITLE](/copilot/how-tos/use-copilot-agents/use-copilot-cli)
+* [AUTOTITLE](/copilot/concepts/copilot-surfaces/copilot-cli)
+* [AUTOTITLE](/copilot/how-tos/copilot-cli/use-copilot-cli/overview)
 * [AUTOTITLE](/copilot/reference/copilot-cli-reference/cli-command-reference)
 * [{% data variables.product.prodname_copilot_short %} plans and pricing](https://github.com/features/copilot/plans)

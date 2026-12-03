@@ -45,7 +45,7 @@ To avoid throttling and performance issues, we recommend staying within the foll
 * **Push size**: This limit is enforced at 2GB.
 * **Single object size**:
 
-  The recommended maximum limit is 1MB. This is enforced at 100MB. To track large files in a Git repository, we recommend using {% data variables.large_files.product_name_short %}. See [AUTOTITLE](/repositories/working-with-files/managing-large-files/about-git-large-file-storage).
+  The recommended maximum limit is 1MB. {% ifversion ghes %}By default, this is enforced at 100 MB, but enterprise owners can change or remove this limit. See [AUTOTITLE](/admin/enforcing-policies/enforcing-policies-for-your-enterprise/enforcing-repository-management-policies-in-your-enterprise#enforcing-a-policy-for-git-push-limits).{% else %}This is enforced at 100 MB.{% endif %} To track large files in a Git repository, we recommend using {% data variables.large_files.product_name_short %}. See [AUTOTITLE](/repositories/working-with-files/managing-large-files/about-git-large-file-storage).
 
 * **Git read operations (e.g. fetches, clones)**:
 
@@ -93,6 +93,10 @@ Merging a pull request using the "Rebase and merge" option is limited to **100**
 ## Organization and account limits
 
 Organizations and accounts may not exceed **100,000** repositories. When an account surpasses **50,000** repositories, a banner will appear, noting the approaching limit. Additionally, administrators will receive email notifications, and the audit log will update every additional 5,000 repositories created. See [AUTOTITLE](/repositories/creating-and-managing-repositories/about-repositories#about-repository-ownership).
+
+{% ifversion fpt or ghec %}
+Separate safeguard limits apply to users and teams in organizations, and to users and organizations in enterprise accounts. See [AUTOTITLE](/organizations/managing-organization-settings/organization-and-enterprise-account-limits).
+{% endif %}
 
 ## Integrations and {% data variables.product.prodname_github_apps %}
 

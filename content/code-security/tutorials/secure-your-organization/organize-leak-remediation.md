@@ -7,6 +7,8 @@ allowTitleToDifferFromFilename: true
 versions:
   feature: security-campaigns
 contentType: tutorials
+docsTeamMetrics:
+  - secret-protection
 redirect_from:
   - /code-security/securing-your-organization/understanding-your-organizations-exposure-to-leaked-secrets/organizing-remediation-efforts-for-leaked-secrets
   - /code-security/tutorials/secure-your-organization/organizing-remediation-efforts-for-leaked-secrets
@@ -25,7 +27,7 @@ In this tutorial, you'll organize remediation efforts for leaked secrets. You'll
 
 ## Prerequisites
 
-* You must have both {% data variables.product.prodname_GH_secret_protection %} and {% data variables.product.prodname_secret_scanning %} enabled for your organization. See [AUTOTITLE](/code-security/securing-your-organization/understanding-your-organizations-exposure-to-leaked-secrets/protect-your-secrets).
+* You must have both {% data variables.product.prodname_GH_secret_protection %} and {% data variables.product.prodname_secret_scanning %} enabled for your organization. See [AUTOTITLE](/code-security/how-tos/secure-at-scale/configure-organization-security/configure-specific-tools/protect-your-secrets).
 * You must have existing {% data variables.product.prodname_secret_scanning %} alerts available.
 
 ## Step 1: Review your {% data variables.secret-scanning.alerts %}
