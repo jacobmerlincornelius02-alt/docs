@@ -1707,14 +1707,10 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": true,
-        "serverToServer": true,
+        "userToServerRest": false,
+        "serverToServer": false,
         "fineGrainedPat": false,
-        "permissions": [
-          {
-            "\"Enterprise administration\" enterprise permissions": "read"
-          }
-        ]
+        "permissions": []
       }
     },
     {
@@ -3337,10 +3333,14 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": false,
-        "serverToServer": false,
+        "userToServerRest": true,
+        "serverToServer": true,
         "fineGrainedPat": false,
-        "permissions": []
+        "permissions": [
+          {
+            "\"Enterprise bypass requests\" enterprise permissions": "read"
+          }
+        ]
       }
     }
   ],
@@ -3792,6 +3792,13 @@
                       null
                     ],
                     "description": "Who can edit the values of the property"
+                  },
+                  "regex": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "A regular expression (RE2 syntax) that values of the property must match.\nOnly present for properties with a `value_type` of `string` that define a regular expression."
                   }
                 },
                 "required": [
@@ -3862,20 +3869,6 @@
             },
             {
               "type": "string",
-              "name": "url",
-              "description": "<p>The URL that can be used to fetch, update, or delete info about this property via the API.</p>"
-            },
-            {
-              "type": "string",
-              "name": "source_type",
-              "description": "<p>The source type of the property</p>",
-              "enum": [
-                "organization",
-                "enterprise"
-              ]
-            },
-            {
-              "type": "string",
               "name": "value_type",
               "description": "<p>The type of the value for the property</p>",
               "isRequired": true,
@@ -3915,6 +3908,11 @@
                 "org_and_repo_actors",
                 null
               ]
+            },
+            {
+              "type": "string or null",
+              "name": "regex",
+              "description": "<p>A regular expression (RE2 syntax) that values of the property must match.\nOnly supported for properties with a <code>value_type</code> of <code>string</code>.</p>"
             }
           ]
         }
@@ -4074,6 +4072,13 @@
                       null
                     ],
                     "description": "Who can edit the values of the property"
+                  },
+                  "regex": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "A regular expression (RE2 syntax) that values of the property must match.\nOnly present for properties with a `value_type` of `string` that define a regular expression."
                   }
                 },
                 "required": [
@@ -4260,6 +4265,13 @@
                     null
                   ],
                   "description": "Who can edit the values of the property"
+                },
+                "regex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "A regular expression (RE2 syntax) that values of the property must match.\nOnly present for properties with a `value_type` of `string` that define a regular expression."
                 }
               },
               "required": [
@@ -4435,6 +4447,13 @@
                     null
                   ],
                   "description": "Who can edit the values of the property"
+                },
+                "regex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "A regular expression (RE2 syntax) that values of the property must match.\nOnly present for properties with a `value_type` of `string` that define a regular expression."
                 }
               },
               "required": [
@@ -4540,6 +4559,11 @@
             "org_and_repo_actors",
             null
           ]
+        },
+        {
+          "type": "string or null",
+          "name": "regex",
+          "description": "<p>A regular expression (RE2 syntax) that values of the property must match.\nOnly supported for properties with a <code>value_type</code> of <code>string</code>.</p>"
         }
       ],
       "descriptionHTML": "<p>Creates a new or updates an existing custom property that is defined for an enterprise.</p>\n<p>To use this endpoint, the authenticated user must be an administrator for the enterprise.</p>",
@@ -4664,6 +4688,13 @@
                     null
                   ],
                   "description": "Who can edit the values of the property"
+                },
+                "regex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "A regular expression (RE2 syntax) that values of the property must match.\nOnly present for properties with a `value_type` of `string` that define a regular expression."
                 }
               },
               "required": [
@@ -6323,14 +6354,772 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": true,
-        "serverToServer": true,
+        "userToServerRest": false,
+        "serverToServer": false,
         "fineGrainedPat": false,
-        "permissions": [
-          {
-            "\"Enterprise administration\" enterprise permissions": "write"
+        "permissions": []
+      }
+    }
+  ],
+  "live-migrations": [
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "get",
+      "requestPath": "/enterprise/live-migrations",
+      "title": "List Enterprise Live Migrations",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "page_size",
+          "in": "query",
+          "description": "<p>Number of results per page.</p>",
+          "required": false,
+          "schema": {
+            "type": "integer"
           }
-        ]
+        },
+        {
+          "name": "after",
+          "in": "query",
+          "description": "<p>Cursor for pagination. Use the value from <code>next_cursor</code> of a previous response.</p>",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "description": "<p>Optional filter by migration status.</p>",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "created",
+              "queued",
+              "in_progress",
+              "paused",
+              "completed",
+              "failed",
+              "terminated",
+              "all"
+            ]
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>List Enterprise Live Migrations (ELM) for the current GHES appliance.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json"
+          },
+          "response": {
+            "statusCode": "200",
+            "description": "<p>Response</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        },
+        {
+          "httpStatusCode": "501",
+          "description": "<p>Not implemented.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations",
+      "title": "Create an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [],
+      "bodyParameters": [
+        {
+          "type": "string",
+          "name": "source_organization_login",
+          "description": "<p>Source organization login on the GHES appliance.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "source_repository_name",
+          "description": "<p>Source repository name.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "target_organization_login",
+          "description": "<p>Target organization login on the destination GitHub environment.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "target_repository_name",
+          "description": "<p>Target repository name.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "target_api_endpoint",
+          "description": "<p>Migration target API endpoint URL. Must be a valid HTTPS URL.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "pat_name",
+          "description": "<p>Name of the organization-scoped migration credential set to use. The raw token is never submitted inline and is never returned in the response.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string",
+          "name": "target_visibility",
+          "description": "<p>Target repository visibility. Defaults to <code>internal</code> when omitted. A source repository with public visibility must set this explicitly.</p>",
+          "enum": [
+            "private",
+            "internal"
+          ]
+        }
+      ],
+      "descriptionHTML": "<p>Create an Enterprise Live Migration (ELM) for a single repository on the current GHES appliance. The migration is created in a <code>created</code> state and is not started; run the start endpoint to launch backfill and live updates. Credentials are referenced by name (<code>pat_name</code>) rather than submitted inline, and are not echoed back in the response.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json"
+          },
+          "response": {
+            "statusCode": "201",
+            "description": "<p>The migration was created. The response contains the new migration identifier and its expiration. No credentials are returned.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "201",
+          "description": "<p>The migration was created. The response contains the new migration identifier and its expiration. No credentials are returned.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The request conflicts with the current state of the migration.</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "get",
+      "requestPath": "/enterprise/live-migrations/{migration_id}",
+      "title": "Get an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Retrieve combined status, progress, observed source archive state, cutover readiness, expiration, and timing for an Enterprise Live Migration (ELM) on the current GHES appliance.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "description": "<p>Response</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/cancel",
+      "title": "Cancel an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Cancel an Enterprise Live Migration (ELM) in progress. This terminates the migration: it is cancelled locally, aborted on the migration backend, and its work items are removed. This is a terminal action with no recovery — a subsequent status request reflects the terminated state.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>The migration was cancelled. No content is returned; query the migration status to observe the terminal state.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>The migration was cancelled. No content is returned; query the migration status to observe the terminal state.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not in a state that can be cancelled (for example, it has already completed or been terminated).</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/cutover",
+      "title": "Cutover an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [
+        {
+          "type": "boolean",
+          "name": "force",
+          "description": "<p>Bypass the cutover readiness checks and initiate cutover even when the migration is not reported as ready. Defaults to <code>false</code>.</p>",
+          "default": false
+        }
+      ],
+      "descriptionHTML": "<p>Initiate cutover for an Enterprise Live Migration (ELM), archiving the source repository and draining remaining changes. Cutover is asynchronous; the migration transitions through cutover_pending and cutover_finalizing to completed. No content is returned — query the migration status to observe progress.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>Cutover was initiated. No content is returned; query the migration status to observe the cutover progress.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>Cutover was initiated. No content is returned; query the migration status to observe the cutover progress.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not ready for cutover (for example, backfill is still in progress, or the migration has already completed, been cancelled, or failed).</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/pause",
+      "title": "Pause an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The unique identifier of the Enterprise Live Migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Pause source-load work for an active Enterprise Live Migration (ELM). Backfill and Git synchronization are paused while live event collection and delivery continue. The operation is idempotent for a migration that is already paused. No content is returned; query the migration status to observe the durable state.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>The migration was paused. No content is returned; query the migration status to confirm its current state.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>The migration was paused. No content is returned; query the migration status to confirm its current state.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not in a state that can be paused, such as when it has not been started or has already completed.</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The pause request was accepted by the migration service, but the migration did not complete the transition to paused. Query the migration status and retry. This status is also returned when the migration service is missing the source or target credentials required to service the request; an organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/resume",
+      "title": "Resume an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Resume a paused Enterprise Live Migration (ELM). The migration is re-queued and resumes backfill and live updates. A subsequent status request reflects the resumed state.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>The migration was resumed. No content is returned; query the migration status to observe the resumed state.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>The migration was resumed. No content is returned; query the migration status to observe the resumed state.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not in a state that can be resumed (for example, it is not paused, or has completed or terminated).</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/revert-cutover",
+      "title": "Revert cutover for an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Revert cutover for an Enterprise Live Migration (ELM). This unarchives the source repository and terminates any cutover or migration still in progress so the source repository can be migrated again.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "description": "<p>The cutover was reverted.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>The cutover was reverted.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not in a state where cutover can be reverted.</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration service is missing the source or target credentials required to service this request. An organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        },
+        {
+          "httpStatusCode": "503",
+          "description": "<p>Service unavailable</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
+      }
+    },
+    {
+      "serverUrl": "http(s)://HOSTNAME/api/v3",
+      "verb": "post",
+      "requestPath": "/enterprise/live-migrations/{migration_id}/start",
+      "title": "Start an Enterprise Live Migration",
+      "category": "enterprise-admin",
+      "subcategory": "live-migrations",
+      "parameters": [
+        {
+          "name": "migration_id",
+          "in": "path",
+          "description": "<p>The ID of the migration.</p>",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Start a created Enterprise Live Migration (ELM), launching backfill and enabling live updates. The migration must be in a startable state (for example, created, paused, or failed); preflight validation runs before the migration is queued unless it has been skipped.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "migration_id": "MIGRATION_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>The migration was started (queued for execution). No content is returned; query the migration status to observe progress.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>The migration was started (queued for execution). No content is returned; query the migration status to observe progress.</p>"
+        },
+        {
+          "httpStatusCode": "400",
+          "description": "<p>Bad Request</p>"
+        },
+        {
+          "httpStatusCode": "401",
+          "description": "<p>Requires authentication</p>"
+        },
+        {
+          "httpStatusCode": "403",
+          "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "409",
+          "description": "<p>Conflict. The migration is not in a state that can be started (for example, it has already been started or has completed).</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>The migration could not be started because preflight validation did not pass. Query the migration status for details. This status is also returned when the migration service is missing the source or target credentials required to service the request; an organization administrator must configure the required secrets before retrying.</p>"
+        },
+        {
+          "httpStatusCode": "500",
+          "description": "<p>Internal Error</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": false,
+        "serverToServer": false,
+        "fineGrainedPat": false,
+        "permissions": []
       }
     }
   ],
@@ -7256,28 +8045,26 @@
             "statusCode": "200",
             "contentType": "application/json",
             "description": "<p>Response</p>",
-            "example": [
-              {
-                "advancedSecurityEnabled": true,
-                "advancedSecuritySeats": 0,
-                "clusterSupport": false,
-                "company": "GitHub",
-                "croquetSupport": true,
-                "customTerms": true,
-                "evaluation": false,
-                "expireAt": "2025-01-02T07:59:59Z",
-                "insightsEnabled": true,
-                "insightsExpireAt": "2025-01-02T07:59:59.999Z",
-                "learningLabEvaluationExpires": "2023-01-02T07:59:59Z",
-                "learningLabSeats": 100,
-                "perpetual": false,
-                "referenceNumber": "32a145",
-                "seats": 0,
-                "sshAllowed": true,
-                "supportKey\"": "",
-                "unlimitedSeating": true
-              }
-            ],
+            "example": {
+              "advancedSecurityEnabled": true,
+              "advancedSecuritySeats": 0,
+              "clusterSupport": false,
+              "company": "GitHub",
+              "croquetSupport": true,
+              "customTerms": true,
+              "evaluation": false,
+              "expireAt": "2025-01-02T07:59:59Z",
+              "insightsEnabled": true,
+              "insightsExpireAt": "2025-01-02T07:59:59.999Z",
+              "learningLabEvaluationExpires": "2023-01-02T07:59:59Z",
+              "learningLabSeats": 100,
+              "perpetual": false,
+              "referenceNumber": "32a145",
+              "seats": 0,
+              "sshAllowed": true,
+              "supportKey": "",
+              "unlimitedSeating": true
+            },
             "schema": {
               "type": "object",
               "properties": {
@@ -9667,7 +10454,7 @@
                   "permissions": {
                     "title": "App Permissions",
                     "type": "object",
-                    "description": "The permissions granted to the user access token.",
+                    "description": "The permissions granted to the fine-grained access token.",
                     "properties": {
                       "actions": {
                         "type": "string",
@@ -9948,6 +10735,22 @@
                         "enum": [
                           "read",
                           "write"
+                        ]
+                      },
+                      "organization_copilot_requests": {
+                        "type": "string",
+                        "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                        "enum": [
+                          "read"
+                        ]
+                      },
+                      "organization_external_properties_for_repos": {
+                        "type": "string",
+                        "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                        "enum": [
+                          "read",
+                          "write",
+                          "admin"
                         ]
                       },
                       "organization_announcement_banners": {
@@ -10527,7 +11330,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -10808,6 +11611,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -11770,7 +12589,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -12051,6 +12870,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -13007,7 +13842,7 @@
               {
                 "id": 2,
                 "name": "DevTools Hook Env",
-                "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+                "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
                 "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
                 "html_url": "https://github.example.com/admin/pre-receive-environments/2",
                 "default_environment": false,
@@ -13125,7 +13960,7 @@
             "acceptHeader": "application/vnd.github.v3+json",
             "bodyParameters": {
               "name": "DevTools Hook Env",
-              "image_url": "https://my_file_server/path/to/devtools_env.tar.gz"
+              "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz"
             }
           },
           "response": {
@@ -13135,7 +13970,7 @@
             "example": {
               "id": 2,
               "name": "DevTools Hook Env",
-              "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+              "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
               "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
               "html_url": "https://github.example.com/admin/pre-receive-environments/2",
               "default_environment": false,
@@ -13254,7 +14089,7 @@
             "example": {
               "id": 2,
               "name": "DevTools Hook Env",
-              "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+              "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
               "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
               "html_url": "https://github.example.com/admin/pre-receive-environments/2",
               "default_environment": false,
@@ -13376,7 +14211,7 @@
             "acceptHeader": "application/vnd.github.v3+json",
             "bodyParameters": {
               "name": "DevTools Hook Env",
-              "image_url": "https://my_file_server/path/to/devtools_env.tar.gz"
+              "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz"
             },
             "parameters": {
               "pre_receive_environment_id": "PRE_RECEIVE_ENVIRONMENT_ID"
@@ -13389,7 +14224,7 @@
             "example": {
               "id": 2,
               "name": "DevTools Hook Env",
-              "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+              "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
               "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
               "html_url": "https://github.example.com/admin/pre-receive-environments/2",
               "default_environment": false,
@@ -13776,7 +14611,7 @@
                 "environment": {
                   "id": 2,
                   "name": "DevTools Hook Env",
-                  "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+                  "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
                   "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
                   "html_url": "https://github.example.com/admin/pre-receive-environments/2",
                   "default_environment": false,
@@ -13984,7 +14819,7 @@
               "environment": {
                 "id": 2,
                 "name": "DevTools Hook Env",
-                "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+                "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
                 "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
                 "html_url": "https://github.example.com/admin/pre-receive-environments/2",
                 "default_environment": false,
@@ -14153,7 +14988,7 @@
               "environment": {
                 "id": 2,
                 "name": "DevTools Hook Env",
-                "image_url": "https://my_file_server/path/to/devtools_env.tar.gz",
+                "image_url": "https://fileserver.example.com/path/to/devtools_env.tar.gz",
                 "url": "https://github.example.com/api/v3/admin/pre-receive-environments/2",
                 "html_url": "https://github.example.com/admin/pre-receive-environments/2",
                 "default_environment": false,
@@ -15122,10 +15957,14 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": false,
-        "serverToServer": false,
+        "userToServerRest": true,
+        "serverToServer": true,
         "fineGrainedPat": false,
-        "permissions": []
+        "permissions": [
+          {
+            "\"Enterprise Ruleset\" enterprise permissions": "write"
+          }
+        ]
       }
     },
     {
@@ -15281,10 +16120,14 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": false,
-        "serverToServer": false,
+        "userToServerRest": true,
+        "serverToServer": true,
         "fineGrainedPat": false,
-        "permissions": []
+        "permissions": [
+          {
+            "\"Enterprise Ruleset\" enterprise permissions": "write"
+          }
+        ]
       }
     }
   ],
@@ -16626,7 +17469,7 @@
         {
           "type": "array of strings",
           "name": "schemas",
-          "description": "<p>undefinedSupported values are: <code>urn:ietf:params:scim:api:messages:2.0:PatchOp</code></p>",
+          "description": "<p>Supported values are: <code>urn:ietf:params:scim:api:messages:2.0:PatchOp</code></p>",
           "isRequired": true
         }
       ],
@@ -19055,7 +19898,7 @@
         {
           "type": "array of strings",
           "name": "schemas",
-          "description": "<p>undefinedSupported values are: <code>urn:ietf:params:scim:api:messages:2.0:PatchOp</code></p>",
+          "description": "<p>Supported values are: <code>urn:ietf:params:scim:api:messages:2.0:PatchOp</code></p>",
           "isRequired": true
         }
       ],
@@ -20514,7 +21357,7 @@
                           "permissions": {
                             "title": "App Permissions",
                             "type": "object",
-                            "description": "The permissions granted to the user access token.",
+                            "description": "The permissions granted to the fine-grained access token.",
                             "properties": {
                               "actions": {
                                 "type": "string",
@@ -20795,6 +21638,22 @@
                                 "enum": [
                                   "read",
                                   "write"
+                                ]
+                              },
+                              "organization_copilot_requests": {
+                                "type": "string",
+                                "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                                "enum": [
+                                  "read"
+                                ]
+                              },
+                              "organization_external_properties_for_repos": {
+                                "type": "string",
+                                "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                                "enum": [
+                                  "read",
+                                  "write",
+                                  "admin"
                                 ]
                               },
                               "organization_announcement_banners": {
@@ -21585,12 +22444,12 @@
               "token_last_eight": "Ae178B4a",
               "hashed_token": "25f94a2a5c7fbaf499c665bc73d67c1c87e496da8985131633ee0a95819db2e8",
               "app": {
-                "url": "http://my-github-app.com",
+                "url": "https://example.com",
                 "name": "my github app",
                 "client_id": "abcde12345fghij67890"
               },
               "note": "optional note",
-              "note_url": "http://optional/note/url",
+              "note_url": "https://example.com/optional/note/url",
               "updated_at": "2011-09-06T20:39:23Z",
               "created_at": "2011-09-06T17:26:27Z",
               "expires_at": "2011-10-06T17:26:27Z",
@@ -21811,7 +22670,7 @@
                         "permissions": {
                           "title": "App Permissions",
                           "type": "object",
-                          "description": "The permissions granted to the user access token.",
+                          "description": "The permissions granted to the fine-grained access token.",
                           "properties": {
                             "actions": {
                               "type": "string",
@@ -22092,6 +22951,22 @@
                               "enum": [
                                 "read",
                                 "write"
+                              ]
+                            },
+                            "organization_copilot_requests": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                              "enum": [
+                                "read"
+                              ]
+                            },
+                            "organization_external_properties_for_repos": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                              "enum": [
+                                "read",
+                                "write",
+                                "admin"
                               ]
                             },
                             "organization_announcement_banners": {
@@ -22473,12 +23348,12 @@
               "token_last_eight": "Ae178B4a",
               "hashed_token": "25f94a2a5c7fbaf499c665bc73d67c1c87e496da8985131633ee0a95819db2e8",
               "app": {
-                "url": "http://my-github-app.com",
+                "url": "https://example.com",
                 "name": "my github app",
                 "client_id": "abcde12345fghij67890"
               },
               "note": "optional note",
-              "note_url": "http://optional/note/url",
+              "note_url": "https://example.com/optional/note/url",
               "updated_at": "2011-09-06T20:39:23Z",
               "created_at": "2011-09-06T17:26:27Z",
               "expires_at": "2011-10-06T17:26:27Z",
@@ -22699,7 +23574,7 @@
                         "permissions": {
                           "title": "App Permissions",
                           "type": "object",
-                          "description": "The permissions granted to the user access token.",
+                          "description": "The permissions granted to the fine-grained access token.",
                           "properties": {
                             "actions": {
                               "type": "string",
@@ -22980,6 +23855,22 @@
                               "enum": [
                                 "read",
                                 "write"
+                              ]
+                            },
+                            "organization_copilot_requests": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                              "enum": [
+                                "read"
+                              ]
+                            },
+                            "organization_external_properties_for_repos": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                              "enum": [
+                                "read",
+                                "write",
+                                "admin"
                               ]
                             },
                             "organization_announcement_banners": {

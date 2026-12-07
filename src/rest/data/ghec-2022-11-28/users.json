@@ -9,7 +9,7 @@
       "subcategory": "users",
       "parameters": [],
       "bodyParameters": [],
-      "descriptionHTML": "<p>OAuth app tokens and personal access tokens (classic) need the <code>user</code> scope in order for the response to include private profile information.</p>",
+      "descriptionHTML": "<p>OAuth app tokens and personal access tokens (classic) need the <code>read:user</code> scope, or the broader <code>user</code> scope, for this endpoint to return the private user response. The private user response includes additional fields such as <code>private_gists</code>, <code>total_private_repos</code>, <code>owned_private_repos</code>, <code>disk_usage</code>, <code>collaborators</code>, and <code>two_factor_authentication</code>. Tokens without these scopes receive the public user response.</p>\n<p>The private and public user response types are unrelated to the <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/concepts/personal-profile#private-profiles\">private profile</a> setting. A token without scopes still authenticates as the token's owner, so values subject to private profile visibility, such as <code>followers</code> and <code>following</code>, may differ from an unauthenticated response.</p>\n<p>For enterprise-managed users, if their email is unverified, this endpoint will return a placeholder email in the format <code>email+shortcode@domain.com</code> instead of their actual email. This placeholder email <a href=\"https://github.blog/changelog/2024-08-01-enterprise-managed-user-accounts-now-require-email-verification/\">may cause issues with some third-party apps</a>. Once the user has <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/how-tos/email-preferences/verifying-your-email-address\">verified their email address</a>, the endpoint will return their real email.</p>",
       "codeExamples": [
         {
           "request": {
@@ -2757,7 +2757,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Provides publicly available information about someone with a GitHub account.</p>\n<p>If you are requesting information about an <a href=\"https://docs.github.com/enterprise-cloud@latest/enterprise-cloud@latest/admin/managing-iam/understanding-iam-for-enterprises/about-enterprise-managed-users\">Enterprise Managed User</a>, or a GitHub App bot that is installed in an organization that uses Enterprise Managed Users, your requests must be authenticated as a user or GitHub App that has access to the organization to view that account's information. If you are not authorized, the request will return a <code>404 Not Found</code> status.</p>\n<p>The <code>email</code> key in the following response is the publicly visible email address from your GitHub Enterprise Cloud <a href=\"https://github.com/settings/profile\">profile page</a>. When setting up your profile, you can select a primary email address to be public which provides an email entry for this endpoint. If you do not set a public email address for <code>email</code>, then it will have a value of <code>null</code>. You only see publicly visible email addresses when authenticated with GitHub Enterprise Cloud. For more information, see <a href=\"https://docs.github.com/enterprise-cloud@latest/rest/guides/getting-started-with-the-rest-api#authentication\">Authentication</a>.</p>\n<p>The Emails API enables you to list all of your email addresses, and toggle a primary email to be visible publicly. For more information, see <a href=\"https://docs.github.com/enterprise-cloud@latest/rest/users/emails\">Emails API</a>.</p>",
+      "descriptionHTML": "<p>Provides publicly available information about someone with a GitHub account.</p>\n<p>If the specified user has a <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/concepts/personal-profile#private-profiles\">private profile</a>, the <code>followers</code> and <code>following</code> values are <code>0</code> unless the request is authenticated as that user. A request authenticated as the specified user returns the actual values even if the token has no OAuth scopes.</p>\n<p>The <code>events_url</code> value is a URI template. Replace <code>{/privacy}</code> with <code>/public</code> to retrieve only public events. Omit it to retrieve public events and, when authenticated as the user, private events. For more information, see \"<a href=\"https://docs.github.com/enterprise-cloud@latest/rest/activity/events#list-events-for-the-authenticated-user\">List events for the authenticated user</a>.\"</p>\n<p>If you are requesting information about an <a href=\"https://docs.github.com/enterprise-cloud@latest/enterprise-cloud@latest/admin/managing-iam/understanding-iam-for-enterprises/about-enterprise-managed-users\">Enterprise Managed User</a>, or a GitHub App bot that is installed in an organization that uses Enterprise Managed Users, your requests must be authenticated as a user or GitHub App that has access to the organization to view that account's information. If you are not authorized, the request will return a <code>404 Not Found</code> status.</p>\n<p>The <code>email</code> key in the following response is the publicly visible email address from your GitHub Enterprise Cloud <a href=\"https://github.com/settings/profile\">profile page</a>. When setting up your profile, you can select a primary email address to be public which provides an email entry for this endpoint. If you do not set a public email address for <code>email</code>, then it will have a value of <code>null</code>. You only see publicly visible email addresses when authenticated with GitHub Enterprise Cloud. For more information, see <a href=\"https://docs.github.com/enterprise-cloud@latest/rest/guides/getting-started-with-the-rest-api#authentication\">Authentication</a>.</p>\n<p>The Emails API enables you to list all of your email addresses, and toggle a primary email to be visible publicly. For more information, see <a href=\"https://docs.github.com/enterprise-cloud@latest/rest/users/emails\">Emails API</a>.</p>",
       "codeExamples": [
         {
           "request": {
@@ -4256,7 +4256,48 @@
         }
       ],
       "descriptionHTML": "<p>Delete artifact attestations in bulk by either subject digests or unique ID.</p>",
-      "codeExamples": [],
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Delete by subject digests",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "subject_digests": [
+                "sha256:abc123",
+                "sha512:def456"
+              ]
+            },
+            "parameters": {
+              "username": "USERNAME"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "description": "<p>Response</p>"
+          }
+        },
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Delete by attestation IDs",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "attestation_ids": [
+                111,
+                222
+              ]
+            },
+            "parameters": {
+              "username": "USERNAME"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "description": "<p>Response</p>"
+          }
+        }
+      ],
       "statusCodes": [
         {
           "httpStatusCode": "200",
@@ -4535,126 +4576,14 @@
             "example": {
               "attestations": [
                 {
-                  "bundle": {
-                    "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
-                    "verificationMaterial": {
-                      "tlogEntries": [
-                        {
-                          "logIndex": "97913980",
-                          "logId": {
-                            "keyId": "wNI9atQGlz+VWfO6LRygH4QUfY/8W4RFwiT5i5WRgB0="
-                          },
-                          "kindVersion": {
-                            "kind": "dsse",
-                            "version": "0.0.1"
-                          },
-                          "integratedTime": "1716998992",
-                          "inclusionPromise": {
-                            "signedEntryTimestamp": "MEYCIQCeEsQAy+qXtULkh52wbnHrkt2R2JQ05P9STK/xmdpQ2AIhANiG5Gw6cQiMnwvUz1+9UKtG/vlC8dduq07wsFOViwSL"
-                          },
-                          "inclusionProof": {
-                            "logIndex": "93750549",
-                            "rootHash": "KgKiXoOl8rM5d4y6Xlbm2QLftvj/FYvTs6z7dJlNO60=",
-                            "treeSize": "93750551",
-                            "hashes": [
-                              "8LI21mzwxnUSo0fuZeFsUrz2ujZ4QAL+oGeTG+5toZg=",
-                              "nCb369rcIytNhGwWoqBv+eV49X3ZKpo/HJGKm9V+dck=",
-                              "hnNQ9mUdSwYCfdV21pd87NucrdRRNZATowlaRR1hJ4A=",
-                              "MBhhK33vlD4Tq/JKgAaXUI4VjmosWKe6+7RNpQ2ncNM=",
-                              "XKWUE3stvGV1OHsIGiCGfn047Ok6uD4mFkh7BaicaEc=",
-                              "Tgve40VPFfuei+0nhupdGpfPPR+hPpZjxgTiDT8WNoY=",
-                              "wV+S/7tLtYGzkLaSb6UDqexNyhMvumHK/RpTNvEZuLU=",
-                              "uwaWufty6sn6XqO1Tb9M3Vz6sBKPu0HT36mStxJNd7s=",
-                              "jUfeMOXQP0XF1JAnCEETVbfRKMUwCzrVUzYi8vnDMVs=",
-                              "xQKjzJAwwdlQG/YUYBKPXxbCmhMYKo1wnv+6vDuKWhQ=",
-                              "cX3Agx+hP66t1ZLbX/yHbfjU46/3m/VAmWyG/fhxAVc=",
-                              "sjohk/3DQIfXTgf/5XpwtdF7yNbrf8YykOMHr1CyBYQ=",
-                              "98enzMaC+x5oCMvIZQA5z8vu2apDMCFvE/935NfuPw8="
-                            ],
-                            "checkpoint": {
-                              "envelope": "rekor.sigstore.dev - 2605736670972794746\\n93750551\\nKgKiXoOl8rM5d4y6Xlbm2QLftvj/FYvTs6z7dJlNO60=\\n\\n— rekor.sigstore.dev wNI9ajBEAiBkLzdjY8A9HReU7rmtjwZ+JpSuYtEr9SmvSwUIW7FBjgIgKo+vhkW3tqc+gc8fw9gza3xLoncA8a+MTaJYCaLGA9c=\\n"
-                            }
-                          },
-                          "canonicalizedBody": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiZHNzZSIsInNwZWMiOnsiZW52ZWxvcGVIYXNoIjp7ImFsZ29yaXRobSI6InNoYTI1NiIsInZhbHVlIjoiM2I1YzkwNDk5MGFiYzE4NjI1ZWE3Njg4MzE1OGEwZmI4MTEwMjM4MGJkNjQwZjI5OWJlMzYwZWVkOTMxNjYwYiJ9LCJwYXlsb2FkSGFzaCI6eyJhbGdvcml0aG0iOiJzaGEyNTYiLCJ2YWx1ZSI6IjM4ZGNlZDJjMzE1MGU2OTQxMDViYjZiNDNjYjY3NzBiZTYzZDdhNGM4NjNiMTc2YTkwMmU1MGQ5ZTAyN2ZiMjMifSwic2lnbmF0dXJlcyI6W3sic2lnbmF0dXJlIjoiTUVRQ0lFR0lHQW03Z1pWTExwc3JQY2puZEVqaXVjdEUyL2M5K2o5S0d2YXp6M3JsQWlBZDZPMTZUNWhrelJNM0liUlB6bSt4VDQwbU5RWnhlZmQ3bGFEUDZ4MlhMUT09IiwidmVyaWZpZXIiOiJMUzB0TFMxQ1JVZEpUaUJEUlZKVVNVWkpRMEZVUlMwdExTMHRDazFKU1VkcVZFTkRRbWhUWjBGM1NVSkJaMGxWVjFsNGNVdHpjazFUTTFOMmJEVkphalZQUkdaQ1owMUtUeTlKZDBObldVbExiMXBKZW1vd1JVRjNUWGNLVG5wRlZrMUNUVWRCTVZWRlEyaE5UV015Ykc1ak0xSjJZMjFWZFZwSFZqSk5ValIzU0VGWlJGWlJVVVJGZUZaNllWZGtlbVJIT1hsYVV6RndZbTVTYkFwamJURnNXa2RzYUdSSFZYZElhR05PVFdwUmQwNVVTVFZOVkZsM1QxUlZlVmRvWTA1TmFsRjNUbFJKTlUxVVdYaFBWRlY1VjJwQlFVMUdhM2RGZDFsSUNrdHZXa2w2YWpCRFFWRlpTVXR2V2tsNmFqQkVRVkZqUkZGblFVVmtiV2RvVGs1M00yNVZMMHQxWlZGbmMzQkhTRmMzWjJnNVdFeEVMMWRrU1RoWlRVSUtLekJ3TUZZMGJ6RnJTRzgyWTAweGMwUktaM0pEWjFCUlZYcDRjSFZaZFc4cmVIZFFTSGxzTDJ0RWVXWXpSVXhxYTJGUFEwSlVUWGRuWjFWMlRVRTBSd3BCTVZWa1JIZEZRaTkzVVVWQmQwbElaMFJCVkVKblRsWklVMVZGUkVSQlMwSm5aM0pDWjBWR1FsRmpSRUY2UVdSQ1owNVdTRkUwUlVablVWVnhaa05RQ25aWVMwRjJVelJEWkdoUk1taGlXbGRLVTA5RmRsWnZkMGgzV1VSV1VqQnFRa0puZDBadlFWVXpPVkJ3ZWpGWmEwVmFZalZ4VG1wd1MwWlhhWGhwTkZrS1drUTRkMWRuV1VSV1VqQlNRVkZJTDBKR1FYZFViMXBOWVVoU01HTklUVFpNZVRsdVlWaFNiMlJYU1hWWk1qbDBUREpPYzJGVE9XcGlSMnQyVEcxa2NBcGtSMmd4V1drNU0ySXpTbkphYlhoMlpETk5kbHBIVm5kaVJ6azFZbGRXZFdSRE5UVmlWM2hCWTIxV2JXTjVPVzlhVjBaclkzazVNR051Vm5WaGVrRTFDa0puYjNKQ1owVkZRVmxQTDAxQlJVSkNRM1J2WkVoU2QyTjZiM1pNTTFKMllUSldkVXh0Um1wa1IyeDJZbTVOZFZveWJEQmhTRlpwWkZoT2JHTnRUbllLWW01U2JHSnVVWFZaTWpsMFRVSTRSME5wYzBkQlVWRkNaemM0ZDBGUlNVVkZXR1IyWTIxMGJXSkhPVE5ZTWxKd1l6TkNhR1JIVG05TlJGbEhRMmx6UndwQlVWRkNaemM0ZDBGUlRVVkxSMXBvV2xkWmVWcEhVbXRQUkVacFRVUmplazVxWXpCUFJGRjRUVEpGTTFsNldUQk9iVTVyVFVkS2JWbDZTVEpaZWtGM0NsbFVRWGRIUVZsTFMzZFpRa0pCUjBSMmVrRkNRa0ZSUzFKSFZuZGlSemsxWWxkV2RXUkVRVlpDWjI5eVFtZEZSVUZaVHk5TlFVVkdRa0ZrYW1KSGEzWUtXVEo0Y0UxQ05FZERhWE5IUVZGUlFtYzNPSGRCVVZsRlJVaEtiRnB1VFhaaFIxWm9Xa2hOZG1SSVNqRmliWE4zVDNkWlMwdDNXVUpDUVVkRWRucEJRZ3BEUVZGMFJFTjBiMlJJVW5kamVtOTJURE5TZG1FeVZuVk1iVVpxWkVkc2RtSnVUWFZhTW13d1lVaFdhV1JZVG14amJVNTJZbTVTYkdKdVVYVlpNamwwQ2sxR2QwZERhWE5IUVZGUlFtYzNPSGRCVVd0RlZHZDRUV0ZJVWpCalNFMDJUSGs1Ym1GWVVtOWtWMGwxV1RJNWRFd3lUbk5oVXpscVlrZHJka3h0WkhBS1pFZG9NVmxwT1ROaU0wcHlXbTE0ZG1RelRYWmFSMVozWWtjNU5XSlhWblZrUXpVMVlsZDRRV050Vm0xamVUbHZXbGRHYTJONU9UQmpibFoxWVhwQk5BcENaMjl5UW1kRlJVRlpUeTlOUVVWTFFrTnZUVXRIV21oYVYxbDVXa2RTYTA5RVJtbE5SR042VG1wak1FOUVVWGhOTWtVeldYcFpNRTV0VG10TlIwcHRDbGw2U1RKWmVrRjNXVlJCZDBoUldVdExkMWxDUWtGSFJIWjZRVUpEZDFGUVJFRXhibUZZVW05a1YwbDBZVWM1ZW1SSFZtdE5RMjlIUTJselIwRlJVVUlLWnpjNGQwRlJkMFZJUVhkaFlVaFNNR05JVFRaTWVUbHVZVmhTYjJSWFNYVlpNamwwVERKT2MyRlRPV3BpUjJ0M1QwRlpTMHQzV1VKQ1FVZEVkbnBCUWdwRVVWRnhSRU5vYlZsWFZtMU5iVkpyV2tSbmVGbHFRVE5OZWxrelRrUm5NRTFVVG1oT01rMHlUa1JhYWxwRVFtbGFiVTE1VG0xTmQwMUhSWGROUTBGSENrTnBjMGRCVVZGQ1p6YzRkMEZSTkVWRlozZFJZMjFXYldONU9XOWFWMFpyWTNrNU1HTnVWblZoZWtGYVFtZHZja0puUlVWQldVOHZUVUZGVUVKQmMwMEtRMVJKZUUxcVdYaE5la0V3VDFSQmJVSm5iM0pDWjBWRlFWbFBMMDFCUlZGQ1FtZE5SbTFvTUdSSVFucFBhVGgyV2pKc01HRklWbWxNYlU1MllsTTVhZ3BpUjJ0M1IwRlpTMHQzV1VKQ1FVZEVkbnBCUWtWUlVVdEVRV2N4VDFSamQwNUVZM2hOVkVKalFtZHZja0puUlVWQldVOHZUVUZGVTBKRk5FMVVSMmd3Q21SSVFucFBhVGgyV2pKc01HRklWbWxNYlU1MllsTTVhbUpIYTNaWk1uaHdUSGsxYm1GWVVtOWtWMGwyWkRJNWVXRXlXbk5pTTJSNlRESlNiR05IZUhZS1pWY3hiR0p1VVhWbFZ6RnpVVWhLYkZwdVRYWmhSMVpvV2toTmRtUklTakZpYlhOM1QwRlpTMHQzV1VKQ1FVZEVkbnBCUWtWM1VYRkVRMmh0V1ZkV2JRcE5iVkpyV2tSbmVGbHFRVE5OZWxrelRrUm5NRTFVVG1oT01rMHlUa1JhYWxwRVFtbGFiVTE1VG0xTmQwMUhSWGROUTBWSFEybHpSMEZSVVVKbk56aDNDa0ZTVVVWRmQzZFNaREk1ZVdFeVduTmlNMlJtV2tkc2VtTkhSakJaTW1kM1ZGRlpTMHQzV1VKQ1FVZEVkbnBCUWtaUlVTOUVSREZ2WkVoU2QyTjZiM1lLVERKa2NHUkhhREZaYVRWcVlqSXdkbGt5ZUhCTU1rNXpZVk01YUZrelVuQmlNalY2VEROS01XSnVUWFpQVkVrMFQxUkJNMDVVWXpGTmFUbG9aRWhTYkFwaVdFSXdZM2s0ZUUxQ1dVZERhWE5IUVZGUlFtYzNPSGRCVWxsRlEwRjNSMk5JVm1saVIyeHFUVWxIVEVKbmIzSkNaMFZGUVdSYU5VRm5VVU5DU0RCRkNtVjNRalZCU0dOQk0xUXdkMkZ6WWtoRlZFcHFSMUkwWTIxWFl6TkJjVXBMV0hKcVpWQkxNeTlvTkhCNVowTTRjRGR2TkVGQlFVZFFlRkl4ZW1KblFVRUtRa0ZOUVZORVFrZEJhVVZCS3pobmJGRkplRTlCYUZoQ1FVOVRObE1yT0ZweGQwcGpaSGQzVTNJdlZGZHBhSE16WkV4eFZrRjJiME5KVVVSaWVUbG9NUXBKWTNWRVJYSXJlbk5YYVV3NFVIYzFRMU5VZEd0c2RFbzBNakZ6UlRneFZuWjFOa0Z3VkVGTFFtZG5jV2hyYWs5UVVWRkVRWGRPYmtGRVFtdEJha0VyQ2tSSU4xQXJhR2cwVmtoWFprTlhXSFJ5UzFSdlFrdDFZa0pyUzNCbVYwTlpVWGhxV0UweWRsWXZibEJ4WWxwR1dVOVdXazlpWlRaQlRuSm5lV1J2V1VNS1RVWlZUV0l6ZUhwelJrNVJXWFp6UlZsUGFUSkxibkoyUmpCMFoyOXdiVmhIVm05NmJsb3JjUzh5UVVsRVZ6bEdNVVUzV1RaWk1EWXhaVzkxUVZsa1NBcFhkejA5Q2kwdExTMHRSVTVFSUVORlVsUkpSa2xEUVZSRkxTMHRMUzBLIn1dfX0="
-                        }
-                      ],
-                      "timestampVerificationData": {},
-                      "certificate": {
-                        "rawBytes": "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"
-                      }
-                    },
-                    "dsseEnvelope": {
-                      "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiZ2hfMi41MC4wX3dpbmRvd3NfYXJtNjQuemlwIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjhhYWQxMjBiNDE2Mzg2YjQyNjllZjYyYzhmZGViY2FkMzFhNzA4NDcyOTc4MTdhMTQ5ZGFmOTI3ZWRjODU1NDgifX1dLCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9zbHNhLmRldi9wcm92ZW5hbmNlL3YxIiwicHJlZGljYXRlIjp7ImJ1aWxkRGVmaW5pdGlvbiI6eyJidWlsZFR5cGUiOiJodHRwczovL3Nsc2EtZnJhbWV3b3JrLmdpdGh1Yi5pby9naXRodWItYWN0aW9ucy1idWlsZHR5cGVzL3dvcmtmbG93L3YxIiwiZXh0ZXJuYWxQYXJhbWV0ZXJzIjp7IndvcmtmbG93Ijp7InJlZiI6InJlZnMvaGVhZHMvdHJ1bmsiLCJyZXBvc2l0b3J5IjoiaHR0cHM6Ly9naXRodWIuY29tL2NsaS9jbGkiLCJwYXRoIjoiLmdpdGh1Yi93b3JrZmxvd3MvZGVwbG95bWVudC55bWwifX0sImludGVybmFsUGFyYW1ldGVycyI6eyJnaXRodWIiOnsiZXZlbnRfbmFtZSI6IndvcmtmbG93X2Rpc3BhdGNoIiwicmVwb3NpdG9yeV9pZCI6IjIxMjYxMzA0OSIsInJlcG9zaXRvcnlfb3duZXJfaWQiOiI1OTcwNDcxMSJ9fSwicmVzb2x2ZWREZXBlbmRlbmNpZXMiOlt7InVyaSI6ImdpdCtodHRwczovL2dpdGh1Yi5jb20vY2xpL2NsaUByZWZzL2hlYWRzL3RydW5rIiwiZGlnZXN0Ijp7ImdpdENvbW1pdCI6ImZhZWYyZGRkODFiMDczNjc0ODQxM2E3YzY0NmNkMGJmYzI2YzAwYTAifX1dfSwicnVuRGV0YWlscyI6eyJidWlsZGVyIjp7ImlkIjoiaHR0cHM6Ly9naXRodWIuY29tL2FjdGlvbnMvcnVubmVyL2dpdGh1Yi1ob3N0ZWQifSwibWV0YWRhdGEiOnsiaW52b2NhdGlvbklkIjoiaHR0cHM6Ly9naXRodWIuY29tL2NsaS9jbGkvYWN0aW9ucy9ydW5zLzkyODkwNzU3NTIvYXR0ZW1wdHMvMSJ9fX19",
-                      "payloadType": "application/vnd.in-toto+json",
-                      "signatures": [
-                        {
-                          "sig": "MEQCIEGIGAm7gZVLLpsrPcjndEjiuctE2/c9+j9KGvazz3rlAiAd6O16T5hkzRM3IbRPzm+xT40mNQZxefd7laDP6x2XLQ=="
-                        }
-                      ]
-                    }
-                  },
-                  "repository_id": 1
+                  "repository_id": 1,
+                  "bundle_url": "https://tmastaging.blob.core.windows.net/attestations/1/2024/11/08/4.json.sn?se=2024-11-09T17%3A13%3A43Z&sig=jPSbbJnIEshUyCjBLU5Ykq0uuGc5UYxTZE1%2FhdBNMXk%3D&sp=r&spr=https%2Chttp&sr=b&st=2024-11-08T17%3A13%3A43Z&sv=2024-08-04",
+                  "initiator": "user"
                 },
                 {
-                  "bundle": {
-                    "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
-                    "verificationMaterial": {
-                      "tlogEntries": [
-                        {
-                          "logIndex": "97913980",
-                          "logId": {
-                            "keyId": "wNI9atQGlz+VWfO6LRygH4QUfY/8W4RFwiT5i5WRgB0="
-                          },
-                          "kindVersion": {
-                            "kind": "dsse",
-                            "version": "0.0.1"
-                          },
-                          "integratedTime": "1716998992",
-                          "inclusionPromise": {
-                            "signedEntryTimestamp": "MEYCIQCeEsQAy+qXtULkh52wbnHrkt2R2JQ05P9STK/xmdpQ2AIhANiG5Gw6cQiMnwvUz1+9UKtG/vlC8dduq07wsFOViwSL"
-                          },
-                          "inclusionProof": {
-                            "logIndex": "93750549",
-                            "rootHash": "KgKiXoOl8rM5d4y6Xlbm2QLftvj/FYvTs6z7dJlNO60=",
-                            "treeSize": "93750551",
-                            "hashes": [
-                              "8LI21mzwxnUSo0fuZeFsUrz2ujZ4QAL+oGeTG+5toZg=",
-                              "nCb369rcIytNhGwWoqBv+eV49X3ZKpo/HJGKm9V+dck=",
-                              "hnNQ9mUdSwYCfdV21pd87NucrdRRNZATowlaRR1hJ4A=",
-                              "MBhhK33vlD4Tq/JKgAaXUI4VjmosWKe6+7RNpQ2ncNM=",
-                              "XKWUE3stvGV1OHsIGiCGfn047Ok6uD4mFkh7BaicaEc=",
-                              "Tgve40VPFfuei+0nhupdGpfPPR+hPpZjxgTiDT8WNoY=",
-                              "wV+S/7tLtYGzkLaSb6UDqexNyhMvumHK/RpTNvEZuLU=",
-                              "uwaWufty6sn6XqO1Tb9M3Vz6sBKPu0HT36mStxJNd7s=",
-                              "jUfeMOXQP0XF1JAnCEETVbfRKMUwCzrVUzYi8vnDMVs=",
-                              "xQKjzJAwwdlQG/YUYBKPXxbCmhMYKo1wnv+6vDuKWhQ=",
-                              "cX3Agx+hP66t1ZLbX/yHbfjU46/3m/VAmWyG/fhxAVc=",
-                              "sjohk/3DQIfXTgf/5XpwtdF7yNbrf8YykOMHr1CyBYQ=",
-                              "98enzMaC+x5oCMvIZQA5z8vu2apDMCFvE/935NfuPw8="
-                            ],
-                            "checkpoint": {
-                              "envelope": "rekor.sigstore.dev - 2605736670972794746\\n93750551\\nKgKiXoOl8rM5d4y6Xlbm2QLftvj/FYvTs6z7dJlNO60=\\n\\n— rekor.sigstore.dev wNI9ajBEAiBkLzdjY8A9HReU7rmtjwZ+JpSuYtEr9SmvSwUIW7FBjgIgKo+vhkW3tqc+gc8fw9gza3xLoncA8a+MTaJYCaLGA9c=\\n"
-                            }
-                          },
-                          "canonicalizedBody": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiZHNzZSIsInNwZWMiOnsiZW52ZWxvcGVIYXNoIjp7ImFsZ29yaXRobSI6InNoYTI1NiIsInZhbHVlIjoiM2I1YzkwNDk5MGFiYzE4NjI1ZWE3Njg4MzE1OGEwZmI4MTEwMjM4MGJkNjQwZjI5OWJlMzYwZWVkOTMxNjYwYiJ9LCJwYXlsb2FkSGFzaCI6eyJhbGdvcml0aG0iOiJzaGEyNTYiLCJ2YWx1ZSI6IjM4ZGNlZDJjMzE1MGU2OTQxMDViYjZiNDNjYjY3NzBiZTYzZDdhNGM4NjNiMTc2YTkwMmU1MGQ5ZTAyN2ZiMjMifSwic2lnbmF0dXJlcyI6W3sic2lnbmF0dXJlIjoiTUVRQ0lFR0lHQW03Z1pWTExwc3JQY2puZEVqaXVjdEUyL2M5K2o5S0d2YXp6M3JsQWlBZDZPMTZUNWhrelJNM0liUlB6bSt4VDQwbU5RWnhlZmQ3bGFEUDZ4MlhMUT09IiwidmVyaWZpZXIiOiJMUzB0TFMxQ1JVZEpUaUJEUlZKVVNVWkpRMEZVUlMwdExTMHRDazFKU1VkcVZFTkRRbWhUWjBGM1NVSkJaMGxWVjFsNGNVdHpjazFUTTFOMmJEVkphalZQUkdaQ1owMUtUeTlKZDBObldVbExiMXBKZW1vd1JVRjNUWGNLVG5wRlZrMUNUVWRCTVZWRlEyaE5UV015Ykc1ak0xSjJZMjFWZFZwSFZqSk5ValIzU0VGWlJGWlJVVVJGZUZaNllWZGtlbVJIT1hsYVV6RndZbTVTYkFwamJURnNXa2RzYUdSSFZYZElhR05PVFdwUmQwNVVTVFZOVkZsM1QxUlZlVmRvWTA1TmFsRjNUbFJKTlUxVVdYaFBWRlY1VjJwQlFVMUdhM2RGZDFsSUNrdHZXa2w2YWpCRFFWRlpTVXR2V2tsNmFqQkVRVkZqUkZGblFVVmtiV2RvVGs1M00yNVZMMHQxWlZGbmMzQkhTRmMzWjJnNVdFeEVMMWRrU1RoWlRVSUtLekJ3TUZZMGJ6RnJTRzgyWTAweGMwUktaM0pEWjFCUlZYcDRjSFZaZFc4cmVIZFFTSGxzTDJ0RWVXWXpSVXhxYTJGUFEwSlVUWGRuWjFWMlRVRTBSd3BCTVZWa1JIZEZRaTkzVVVWQmQwbElaMFJCVkVKblRsWklVMVZGUkVSQlMwSm5aM0pDWjBWR1FsRmpSRUY2UVdSQ1owNVdTRkUwUlVablVWVnhaa05RQ25aWVMwRjJVelJEWkdoUk1taGlXbGRLVTA5RmRsWnZkMGgzV1VSV1VqQnFRa0puZDBadlFWVXpPVkJ3ZWpGWmEwVmFZalZ4VG1wd1MwWlhhWGhwTkZrS1drUTRkMWRuV1VSV1VqQlNRVkZJTDBKR1FYZFViMXBOWVVoU01HTklUVFpNZVRsdVlWaFNiMlJYU1hWWk1qbDBUREpPYzJGVE9XcGlSMnQyVEcxa2NBcGtSMmd4V1drNU0ySXpTbkphYlhoMlpETk5kbHBIVm5kaVJ6azFZbGRXZFdSRE5UVmlWM2hCWTIxV2JXTjVPVzlhVjBaclkzazVNR051Vm5WaGVrRTFDa0puYjNKQ1owVkZRVmxQTDAxQlJVSkNRM1J2WkVoU2QyTjZiM1pNTTFKMllUSldkVXh0Um1wa1IyeDJZbTVOZFZveWJEQmhTRlpwWkZoT2JHTnRUbllLWW01U2JHSnVVWFZaTWpsMFRVSTRSME5wYzBkQlVWRkNaemM0ZDBGUlNVVkZXR1IyWTIxMGJXSkhPVE5ZTWxKd1l6TkNhR1JIVG05TlJGbEhRMmx6UndwQlVWRkNaemM0ZDBGUlRVVkxSMXBvV2xkWmVWcEhVbXRQUkVacFRVUmplazVxWXpCUFJGRjRUVEpGTTFsNldUQk9iVTVyVFVkS2JWbDZTVEpaZWtGM0NsbFVRWGRIUVZsTFMzZFpRa0pCUjBSMmVrRkNRa0ZSUzFKSFZuZGlSemsxWWxkV2RXUkVRVlpDWjI5eVFtZEZSVUZaVHk5TlFVVkdRa0ZrYW1KSGEzWUtXVEo0Y0UxQ05FZERhWE5IUVZGUlFtYzNPSGRCVVZsRlJVaEtiRnB1VFhaaFIxWm9Xa2hOZG1SSVNqRmliWE4zVDNkWlMwdDNXVUpDUVVkRWRucEJRZ3BEUVZGMFJFTjBiMlJJVW5kamVtOTJURE5TZG1FeVZuVk1iVVpxWkVkc2RtSnVUWFZhTW13d1lVaFdhV1JZVG14amJVNTJZbTVTYkdKdVVYVlpNamwwQ2sxR2QwZERhWE5IUVZGUlFtYzNPSGRCVVd0RlZHZDRUV0ZJVWpCalNFMDJUSGs1Ym1GWVVtOWtWMGwxV1RJNWRFd3lUbk5oVXpscVlrZHJka3h0WkhBS1pFZG9NVmxwT1ROaU0wcHlXbTE0ZG1RelRYWmFSMVozWWtjNU5XSlhWblZrUXpVMVlsZDRRV050Vm0xamVUbHZXbGRHYTJONU9UQmpibFoxWVhwQk5BcENaMjl5UW1kRlJVRlpUeTlOUVVWTFFrTnZUVXRIV21oYVYxbDVXa2RTYTA5RVJtbE5SR042VG1wak1FOUVVWGhOTWtVeldYcFpNRTV0VG10TlIwcHRDbGw2U1RKWmVrRjNXVlJCZDBoUldVdExkMWxDUWtGSFJIWjZRVUpEZDFGUVJFRXhibUZZVW05a1YwbDBZVWM1ZW1SSFZtdE5RMjlIUTJselIwRlJVVUlLWnpjNGQwRlJkMFZJUVhkaFlVaFNNR05JVFRaTWVUbHVZVmhTYjJSWFNYVlpNamwwVERKT2MyRlRPV3BpUjJ0M1QwRlpTMHQzV1VKQ1FVZEVkbnBCUWdwRVVWRnhSRU5vYlZsWFZtMU5iVkpyV2tSbmVGbHFRVE5OZWxrelRrUm5NRTFVVG1oT01rMHlUa1JhYWxwRVFtbGFiVTE1VG0xTmQwMUhSWGROUTBGSENrTnBjMGRCVVZGQ1p6YzRkMEZSTkVWRlozZFJZMjFXYldONU9XOWFWMFpyWTNrNU1HTnVWblZoZWtGYVFtZHZja0puUlVWQldVOHZUVUZGVUVKQmMwMEtRMVJKZUUxcVdYaE5la0V3VDFSQmJVSm5iM0pDWjBWRlFWbFBMMDFCUlZGQ1FtZE5SbTFvTUdSSVFucFBhVGgyV2pKc01HRklWbWxNYlU1MllsTTVhZ3BpUjJ0M1IwRlpTMHQzV1VKQ1FVZEVkbnBCUWtWUlVVdEVRV2N4VDFSamQwNUVZM2hOVkVKalFtZHZja0puUlVWQldVOHZUVUZGVTBKRk5FMVVSMmd3Q21SSVFucFBhVGgyV2pKc01HRklWbWxNYlU1MllsTTVhbUpIYTNaWk1uaHdUSGsxYm1GWVVtOWtWMGwyWkRJNWVXRXlXbk5pTTJSNlRESlNiR05IZUhZS1pWY3hiR0p1VVhWbFZ6RnpVVWhLYkZwdVRYWmhSMVpvV2toTmRtUklTakZpYlhOM1QwRlpTMHQzV1VKQ1FVZEVkbnBCUWtWM1VYRkVRMmh0V1ZkV2JRcE5iVkpyV2tSbmVGbHFRVE5OZWxrelRrUm5NRTFVVG1oT01rMHlUa1JhYWxwRVFtbGFiVTE1VG0xTmQwMUhSWGROUTBWSFEybHpSMEZSVVVKbk56aDNDa0ZTVVVWRmQzZFNaREk1ZVdFeVduTmlNMlJtV2tkc2VtTkhSakJaTW1kM1ZGRlpTMHQzV1VKQ1FVZEVkbnBCUWtaUlVTOUVSREZ2WkVoU2QyTjZiM1lLVERKa2NHUkhhREZaYVRWcVlqSXdkbGt5ZUhCTU1rNXpZVk01YUZrelVuQmlNalY2VEROS01XSnVUWFpQVkVrMFQxUkJNMDVVWXpGTmFUbG9aRWhTYkFwaVdFSXdZM2s0ZUUxQ1dVZERhWE5IUVZGUlFtYzNPSGRCVWxsRlEwRjNSMk5JVm1saVIyeHFUVWxIVEVKbmIzSkNaMFZGUVdSYU5VRm5VVU5DU0RCRkNtVjNRalZCU0dOQk0xUXdkMkZ6WWtoRlZFcHFSMUkwWTIxWFl6TkJjVXBMV0hKcVpWQkxNeTlvTkhCNVowTTRjRGR2TkVGQlFVZFFlRkl4ZW1KblFVRUtRa0ZOUVZORVFrZEJhVVZCS3pobmJGRkplRTlCYUZoQ1FVOVRObE1yT0ZweGQwcGpaSGQzVTNJdlZGZHBhSE16WkV4eFZrRjJiME5KVVVSaWVUbG9NUXBKWTNWRVJYSXJlbk5YYVV3NFVIYzFRMU5VZEd0c2RFbzBNakZ6UlRneFZuWjFOa0Z3VkVGTFFtZG5jV2hyYWs5UVVWRkVRWGRPYmtGRVFtdEJha0VyQ2tSSU4xQXJhR2cwVmtoWFprTlhXSFJ5UzFSdlFrdDFZa0pyUzNCbVYwTlpVWGhxV0UweWRsWXZibEJ4WWxwR1dVOVdXazlpWlRaQlRuSm5lV1J2V1VNS1RVWlZUV0l6ZUhwelJrNVJXWFp6UlZsUGFUSkxibkoyUmpCMFoyOXdiVmhIVm05NmJsb3JjUzh5UVVsRVZ6bEdNVVUzV1RaWk1EWXhaVzkxUVZsa1NBcFhkejA5Q2kwdExTMHRSVTVFSUVORlVsUkpSa2xEUVZSRkxTMHRMUzBLIn1dfX0="
-                        }
-                      ],
-                      "timestampVerificationData": {},
-                      "certificate": {
-                        "rawBytes": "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"
-                      }
-                    },
-                    "dsseEnvelope": {
-                      "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiZ2hfMi41MC4wX3dpbmRvd3NfYXJtNjQuemlwIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjhhYWQxMjBiNDE2Mzg2YjQyNjllZjYyYzhmZGViY2FkMzFhNzA4NDcyOTc4MTdhMTQ5ZGFmOTI3ZWRjODU1NDgifX1dLCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9zbHNhLmRldi9wcm92ZW5hbmNlL3YxIiwicHJlZGljYXRlIjp7ImJ1aWxkRGVmaW5pdGlvbiI6eyJidWlsZFR5cGUiOiJodHRwczovL3Nsc2EtZnJhbWV3b3JrLmdpdGh1Yi5pby9naXRodWItYWN0aW9ucy1idWlsZHR5cGVzL3dvcmtmbG93L3YxIiwiZXh0ZXJuYWxQYXJhbWV0ZXJzIjp7IndvcmtmbG93Ijp7InJlZiI6InJlZnMvaGVhZHMvdHJ1bmsiLCJyZXBvc2l0b3J5IjoiaHR0cHM6Ly9naXRodWIuY29tL2NsaS9jbGkiLCJwYXRoIjoiLmdpdGh1Yi93b3JrZmxvd3MvZGVwbG95bWVudC55bWwifX0sImludGVybmFsUGFyYW1ldGVycyI6eyJnaXRodWIiOnsiZXZlbnRfbmFtZSI6IndvcmtmbG93X2Rpc3BhdGNoIiwicmVwb3NpdG9yeV9pZCI6IjIxMjYxMzA0OSIsInJlcG9zaXRvcnlfb3duZXJfaWQiOiI1OTcwNDcxMSJ9fSwicmVzb2x2ZWREZXBlbmRlbmNpZXMiOlt7InVyaSI6ImdpdCtodHRwczovL2dpdGh1Yi5jb20vY2xpL2NsaUByZWZzL2hlYWRzL3RydW5rIiwiZGlnZXN0Ijp7ImdpdENvbW1pdCI6ImZhZWYyZGRkODFiMDczNjc0ODQxM2E3YzY0NmNkMGJmYzI2YzAwYTAifX1dfSwicnVuRGV0YWlscyI6eyJidWlsZGVyIjp7ImlkIjoiaHR0cHM6Ly9naXRodWIuY29tL2FjdGlvbnMvcnVubmVyL2dpdGh1Yi1ob3N0ZWQifSwibWV0YWRhdGEiOnsiaW52b2NhdGlvbklkIjoiaHR0cHM6Ly9naXRodWIuY29tL2NsaS9jbGkvYWN0aW9ucy9ydW5zLzkyODkwNzU3NTIvYXR0ZW1wdHMvMSJ9fX19",
-                      "payloadType": "application/vnd.in-toto+json",
-                      "signatures": [
-                        {
-                          "sig": "MEQCIEGIGAm7gZVLLpsrPcjndEjiuctE2/c9+j9KGvazz3rlAiAd6O16T5hkzRM3IbRPzm+xT40mNQZxefd7laDP6x2XLQ=="
-                        }
-                      ]
-                    }
-                  },
-                  "repository_id": 1
+                  "repository_id": 1,
+                  "bundle_url": "https://tmastaging.blob.core.windows.net/attestations/1/2024/11/08/5.json.sn?se=2024-11-09T17%3A13%3A43Z&sig=jPSbbJnIEshUyCjBLU5Ykq0uuGc5UYxTZE1%2FhdBNMXk%3D&sp=r&spr=https%2Chttp&sr=b&st=2024-11-08T17%3A13%3A43Z&sv=2024-08-04",
+                  "initiator": "user"
                 }
               ]
             },
@@ -5301,7 +5230,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Lists all of your email addresses, and specifies which one is visible\nto the public.</p>\n<p>OAuth app tokens and personal access tokens (classic) need the <code>user:email</code> scope to use this endpoint.</p>",
+      "descriptionHTML": "<p>Lists all of your email addresses, and specifies which one is visible\nto the public.</p>\n<p>OAuth app tokens and personal access tokens (classic) need the <code>user:email</code> scope to use this endpoint.</p>\n<p>For enterprise-managed users, if their email is unverified, this endpoint will return a placeholder email in the format <code>email+shortcode@domain.com</code> instead of their actual email. This placeholder email <a href=\"https://github.blog/changelog/2024-08-01-enterprise-managed-user-accounts-now-require-email-verification/\">may cause issues with some third-party apps</a>. Once the user has <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/how-tos/email-preferences/verifying-your-email-address\">verified their email address</a>, the endpoint will return their real email.</p>",
       "codeExamples": [
         {
           "request": {
@@ -6374,7 +6303,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Lists the people following the specified user.</p>",
+      "descriptionHTML": "<p>Lists the people following the specified user.</p>\n<p>If the specified user has a <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/concepts/personal-profile#private-profiles\">private profile</a>, this endpoint returns an empty list unless the request is authenticated as that user. A request authenticated as the specified user returns the list even if the token has no OAuth scopes.</p>",
       "codeExamples": [
         {
           "request": {
@@ -6580,7 +6509,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Lists the people who the specified user follows.</p>",
+      "descriptionHTML": "<p>Lists the people who the specified user follows.</p>\n<p>If the specified user has a <a href=\"https://docs.github.com/enterprise-cloud@latest/account-and-profile/concepts/personal-profile#private-profiles\">private profile</a>, this endpoint returns an empty list unless the request is authenticated as that user. A request authenticated as the specified user returns the list even if the token has no OAuth scopes.</p>",
       "codeExamples": [
         {
           "request": {
@@ -7978,6 +7907,1504 @@
         "fineGrainedPat": true,
         "permissions": [],
         "allowPermissionlessAccess": true
+      }
+    }
+  ],
+  "issue-fields": [
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "get",
+      "requestPath": "/user/issue-fields",
+      "title": "List issue fields",
+      "category": "users",
+      "subcategory": "issue-fields",
+      "parameters": [],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Lists all issue fields for the authenticated user. OAuth app tokens and personal access tokens (classic) need the <code>read:user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json"
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": [
+              {
+                "id": 1,
+                "node_id": "IFT_kwDNAd3NAZo",
+                "name": "Text field",
+                "description": "DRI",
+                "data_type": "text",
+                "visibility": "all",
+                "created_at": "2024-12-11T14:39:09Z",
+                "updated_at": "2024-12-11T14:39:09Z"
+              },
+              {
+                "id": 2,
+                "node_id": "IFSS_kwDNAd3NAZs",
+                "name": "Priority",
+                "description": "Level of importance",
+                "data_type": "single_select",
+                "visibility": "all",
+                "options": [
+                  {
+                    "id": 1,
+                    "name": "High",
+                    "description": "High priority",
+                    "color": "red",
+                    "priority": 1,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  },
+                  {
+                    "id": 2,
+                    "name": "Medium",
+                    "description": "Medium priority",
+                    "color": "yellow",
+                    "priority": 2,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  },
+                  {
+                    "id": 3,
+                    "name": "Low",
+                    "description": "Low priority",
+                    "color": "green",
+                    "priority": 3,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  }
+                ],
+                "created_at": "2024-12-11T14:39:09Z",
+                "updated_at": "2024-12-11T14:39:09Z"
+              },
+              {
+                "id": 3,
+                "node_id": "IFMS_kwDNAd3NAZt",
+                "name": "Categories",
+                "description": "Issue categories",
+                "data_type": "multi_select",
+                "visibility": "all",
+                "options": [
+                  {
+                    "id": 4,
+                    "name": "Frontend",
+                    "description": null,
+                    "color": "blue",
+                    "priority": 1,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  },
+                  {
+                    "id": 5,
+                    "name": "Backend",
+                    "description": null,
+                    "color": "green",
+                    "priority": 2,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  },
+                  {
+                    "id": 6,
+                    "name": "Infrastructure",
+                    "description": null,
+                    "color": "purple",
+                    "priority": 3,
+                    "created_at": "2024-12-11T14:39:09Z",
+                    "updated_at": "2024-12-11T14:39:09Z"
+                  }
+                ],
+                "created_at": "2024-12-11T14:39:09Z",
+                "updated_at": "2024-12-11T14:39:09Z"
+              }
+            ],
+            "schema": {
+              "type": "array",
+              "items": {
+                "title": "User Issue Field",
+                "description": "A custom attribute defined by a personal account for attaching structured data to issues.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "The unique identifier of the issue field."
+                  },
+                  "node_id": {
+                    "type": "string",
+                    "description": "The node identifier of the issue field."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the issue field."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The description of the issue field."
+                  },
+                  "data_type": {
+                    "type": "string",
+                    "description": "The data type of the issue field.",
+                    "enum": [
+                      "text",
+                      "date",
+                      "single_select",
+                      "multi_select",
+                      "number"
+                    ]
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "description": "The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues).",
+                    "enum": [
+                      "restricted",
+                      "all"
+                    ]
+                  },
+                  "options": {
+                    "description": "Available options for single select and multi select fields.",
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "The unique identifier of the option."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the option."
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The description of the option."
+                        },
+                        "color": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The color of the option.",
+                          "enum": [
+                            "gray",
+                            "blue",
+                            "green",
+                            "yellow",
+                            "orange",
+                            "red",
+                            "pink",
+                            "purple",
+                            null
+                          ]
+                        },
+                        "priority": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "The priority of the option for ordering."
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "The time the option was created.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "The time the option was last updated.",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "The time the issue field was created.",
+                    "format": "date-time"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "description": "The time the issue field was updated.",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "node_id",
+                  "name",
+                  "data_type"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Fields\" user permissions": "read"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "post",
+      "requestPath": "/user/issue-fields",
+      "title": "Create an issue field",
+      "category": "users",
+      "subcategory": "issue-fields",
+      "parameters": [],
+      "bodyParameters": [
+        {
+          "type": "string",
+          "name": "name",
+          "description": "<p>Name of the issue field.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string or null",
+          "name": "description",
+          "description": "<p>Description of the issue field.</p>"
+        },
+        {
+          "type": "string",
+          "name": "data_type",
+          "description": "<p>The data type of the issue field.</p>",
+          "isRequired": true,
+          "enum": [
+            "text",
+            "date",
+            "single_select",
+            "multi_select",
+            "number"
+          ]
+        },
+        {
+          "type": "string",
+          "name": "visibility",
+          "description": "<p>The visibility of the issue field. Can be <code>restricted</code> (visible only to the owner and to collaborators on the repository the field is read through) or <code>all</code> (visible to all users who can see issues). Defaults to <code>restricted</code>.</p>",
+          "enum": [
+            "restricted",
+            "all"
+          ]
+        },
+        {
+          "type": "array of objects or null",
+          "name": "options",
+          "description": "<p>Options for select fields. Required when data_type is 'single_select' or 'multi_select'.</p>",
+          "childParamsGroups": [
+            {
+              "type": "string",
+              "name": "name",
+              "description": "<p>Name of the option.</p>",
+              "isRequired": true
+            },
+            {
+              "type": "string or null",
+              "name": "description",
+              "description": "<p>Description of the option.</p>"
+            },
+            {
+              "type": "string",
+              "name": "color",
+              "description": "<p>Color for the option.</p>",
+              "isRequired": true,
+              "enum": [
+                "gray",
+                "blue",
+                "green",
+                "yellow",
+                "orange",
+                "red",
+                "pink",
+                "purple"
+              ]
+            },
+            {
+              "type": "integer",
+              "name": "priority",
+              "description": "<p>Priority of the option for ordering.</p>",
+              "isRequired": true
+            }
+          ]
+        }
+      ],
+      "descriptionHTML": "<p>Creates a new issue field for the authenticated user's personal account.</p>\n<p>OAuth app tokens and personal access tokens (classic) need the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "name": "Priority",
+              "description": "Level of importance for the issue",
+              "data_type": "single_select",
+              "visibility": "all",
+              "options": [
+                {
+                  "name": "High",
+                  "description": "High priority",
+                  "color": "red",
+                  "priority": 1
+                },
+                {
+                  "name": "Medium",
+                  "description": "Medium priority",
+                  "color": "yellow",
+                  "priority": 2
+                },
+                {
+                  "name": "Low",
+                  "description": "Low priority",
+                  "color": "green",
+                  "priority": 3
+                }
+              ]
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": {
+              "id": 512,
+              "node_id": "IF_kwDNAd3NAZr",
+              "name": "Priority",
+              "description": "Level of importance for the issue",
+              "data_type": "single_select",
+              "visibility": "all",
+              "options": [
+                {
+                  "id": 1,
+                  "name": "High",
+                  "description": "High priority",
+                  "color": "red",
+                  "priority": 1,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                },
+                {
+                  "id": 2,
+                  "name": "Medium",
+                  "description": "Medium priority",
+                  "color": "yellow",
+                  "priority": 2,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                },
+                {
+                  "id": 3,
+                  "name": "Low",
+                  "description": "Low priority",
+                  "color": "green",
+                  "priority": 3,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                }
+              ],
+              "created_at": "2025-01-15T10:30:15Z",
+              "updated_at": "2025-01-15T10:30:15Z"
+            },
+            "schema": {
+              "title": "User Issue Field",
+              "description": "A custom attribute defined by a personal account for attaching structured data to issues.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The unique identifier of the issue field."
+                },
+                "node_id": {
+                  "type": "string",
+                  "description": "The node identifier of the issue field."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The name of the issue field."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The description of the issue field."
+                },
+                "data_type": {
+                  "type": "string",
+                  "description": "The data type of the issue field.",
+                  "enum": [
+                    "text",
+                    "date",
+                    "single_select",
+                    "multi_select",
+                    "number"
+                  ]
+                },
+                "visibility": {
+                  "type": "string",
+                  "description": "The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues).",
+                  "enum": [
+                    "restricted",
+                    "all"
+                  ]
+                },
+                "options": {
+                  "description": "Available options for single select and multi select fields.",
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "description": "The unique identifier of the option."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "The name of the option."
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The description of the option."
+                      },
+                      "color": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The color of the option.",
+                        "enum": [
+                          "gray",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "orange",
+                          "red",
+                          "pink",
+                          "purple",
+                          null
+                        ]
+                      },
+                      "priority": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "description": "The priority of the option for ordering."
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "description": "The time the option was created.",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "description": "The time the option was last updated.",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "The time the issue field was created.",
+                  "format": "date-time"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "The time the issue field was updated.",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "node_id",
+                "name",
+                "data_type"
+              ]
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Fields\" user permissions": "write"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "patch",
+      "requestPath": "/user/issue-fields/{issue_field_id}",
+      "title": "Update an issue field",
+      "category": "users",
+      "subcategory": "issue-fields",
+      "parameters": [
+        {
+          "name": "issue_field_id",
+          "description": "<p>The unique identifier of the issue field.</p>",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "bodyParameters": [
+        {
+          "type": "string",
+          "name": "name",
+          "description": "<p>Name of the issue field.</p>"
+        },
+        {
+          "type": "string or null",
+          "name": "description",
+          "description": "<p>Description of the issue field.</p>"
+        },
+        {
+          "type": "string",
+          "name": "visibility",
+          "description": "<p>The visibility of the issue field. Can be <code>restricted</code> (visible only to the owner and to collaborators on the repository the field is read through) or <code>all</code> (visible to all users who can see issues).</p>",
+          "enum": [
+            "restricted",
+            "all"
+          ]
+        },
+        {
+          "type": "array of objects",
+          "name": "options",
+          "description": "<p>Options for select fields. Only applicable when updating single_select or multi_select fields. When provided, this array <strong>replaces</strong> the entire existing set of options rather than adding to or updating individual options. To retain or update an existing option, include it in the array with its <code>id</code>. Options sent without an <code>id</code> are treated as new options and may cause existing options to be deleted and recreated.</p>",
+          "childParamsGroups": [
+            {
+              "type": "integer",
+              "name": "id",
+              "description": "<p>The id of an existing option to retain or update. Omit this when creating a new option.</p>"
+            },
+            {
+              "type": "string",
+              "name": "name",
+              "description": "<p>Name of the option.</p>",
+              "isRequired": true
+            },
+            {
+              "type": "string or null",
+              "name": "description",
+              "description": "<p>Description of the option.</p>"
+            },
+            {
+              "type": "string",
+              "name": "color",
+              "description": "<p>Color for the option.</p>",
+              "isRequired": true,
+              "enum": [
+                "gray",
+                "blue",
+                "green",
+                "yellow",
+                "orange",
+                "red",
+                "pink",
+                "purple"
+              ]
+            },
+            {
+              "type": "integer",
+              "name": "priority",
+              "description": "<p>Priority of the option for ordering.</p>",
+              "isRequired": true
+            }
+          ]
+        }
+      ],
+      "descriptionHTML": "<p>Updates an issue field for the authenticated user.</p>\n<p>The authenticated user must own the issue field. OAuth app tokens and personal access tokens (classic)\nneed the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Update name and description",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "name": "Priority",
+              "description": "Level of importance for the issue"
+            },
+            "parameters": {
+              "issue_field_id": "ISSUE_FIELD_ID"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": {
+              "id": 512,
+              "node_id": "IF_kwDNAd3NAZr",
+              "name": "Priority",
+              "description": "Level of importance for the issue",
+              "data_type": "single_select",
+              "visibility": "all",
+              "options": [
+                {
+                  "id": 1,
+                  "name": "High",
+                  "description": "High priority",
+                  "color": "red",
+                  "priority": 1,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                },
+                {
+                  "id": 2,
+                  "name": "Medium",
+                  "description": "Medium priority",
+                  "color": "yellow",
+                  "priority": 2,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                },
+                {
+                  "id": 3,
+                  "name": "Low",
+                  "description": "Low priority",
+                  "color": "green",
+                  "priority": 3,
+                  "created_at": "2025-01-15T10:30:15Z",
+                  "updated_at": "2025-01-15T10:30:15Z"
+                }
+              ],
+              "created_at": "2025-01-15T10:30:15Z",
+              "updated_at": "2025-01-15T10:30:15Z"
+            },
+            "schema": {
+              "title": "User Issue Field",
+              "description": "A custom attribute defined by a personal account for attaching structured data to issues.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The unique identifier of the issue field."
+                },
+                "node_id": {
+                  "type": "string",
+                  "description": "The node identifier of the issue field."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The name of the issue field."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The description of the issue field."
+                },
+                "data_type": {
+                  "type": "string",
+                  "description": "The data type of the issue field.",
+                  "enum": [
+                    "text",
+                    "date",
+                    "single_select",
+                    "multi_select",
+                    "number"
+                  ]
+                },
+                "visibility": {
+                  "type": "string",
+                  "description": "The visibility of the issue field. Can be `restricted` (visible only to the owner and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues).",
+                  "enum": [
+                    "restricted",
+                    "all"
+                  ]
+                },
+                "options": {
+                  "description": "Available options for single select and multi select fields.",
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "description": "The unique identifier of the option."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "The name of the option."
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The description of the option."
+                      },
+                      "color": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The color of the option.",
+                        "enum": [
+                          "gray",
+                          "blue",
+                          "green",
+                          "yellow",
+                          "orange",
+                          "red",
+                          "pink",
+                          "purple",
+                          null
+                        ]
+                      },
+                      "priority": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "description": "The priority of the option for ordering."
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "description": "The time the option was created.",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "description": "The time the option was last updated.",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "The time the issue field was created.",
+                  "format": "date-time"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "The time the issue field was updated.",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "node_id",
+                "name",
+                "data_type"
+              ]
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Fields\" user permissions": "write"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "delete",
+      "requestPath": "/user/issue-fields/{issue_field_id}",
+      "title": "Delete an issue field",
+      "category": "users",
+      "subcategory": "issue-fields",
+      "parameters": [
+        {
+          "name": "issue_field_id",
+          "description": "<p>The unique identifier of the issue field.</p>",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Deletes an issue field for the authenticated user.</p>\n<p>The authenticated user must own the issue field. OAuth app tokens and personal access tokens (classic)\nneed the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "issue_field_id": "ISSUE_FIELD_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>A header with no content is returned.</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>A header with no content is returned.</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Fields\" user permissions": "write"
+          }
+        ]
+      }
+    }
+  ],
+  "issue-types": [
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "get",
+      "requestPath": "/user/issue-types",
+      "title": "List issue types",
+      "category": "users",
+      "subcategory": "issue-types",
+      "parameters": [],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Lists all issue types for the authenticated user. OAuth app tokens and personal access tokens (classic) need the <code>read:user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json"
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": [
+              {
+                "id": 410,
+                "node_id": "IT_kwDNAd3NAZo",
+                "name": "Task",
+                "description": "A specific piece of work",
+                "color": "gray",
+                "created_at": "2024-12-11T14:39:09Z",
+                "updated_at": "2024-12-11T14:39:09Z",
+                "is_enabled": true
+              },
+              {
+                "id": 411,
+                "node_id": "IT_kwDNAd3NAZs",
+                "name": "Bug",
+                "description": "An unexpected problem or behavior",
+                "color": "red",
+                "created_at": "2024-12-11T14:39:09Z",
+                "updated_at": "2024-12-11T14:39:09Z",
+                "is_enabled": true
+              }
+            ],
+            "schema": {
+              "type": "array",
+              "items": {
+                "title": "Issue Type",
+                "description": "The type assigned to the issue. This is only present for issues in repositories where issue types are supported.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "The unique identifier of the issue type."
+                  },
+                  "node_id": {
+                    "type": "string",
+                    "description": "The node identifier of the issue type."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the issue type."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The description of the issue type."
+                  },
+                  "color": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The color of the issue type.",
+                    "enum": [
+                      "gray",
+                      "blue",
+                      "green",
+                      "yellow",
+                      "orange",
+                      "red",
+                      "pink",
+                      "purple",
+                      null
+                    ]
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "The time the issue type created.",
+                    "format": "date-time"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "description": "The time the issue type last updated.",
+                    "format": "date-time"
+                  },
+                  "is_enabled": {
+                    "type": "boolean",
+                    "description": "The enabled state of the issue type."
+                  }
+                },
+                "required": [
+                  "id",
+                  "node_id",
+                  "name",
+                  "description"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Types\" user permissions": "read"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "post",
+      "requestPath": "/user/issue-types",
+      "title": "Create an issue type",
+      "category": "users",
+      "subcategory": "issue-types",
+      "parameters": [],
+      "bodyParameters": [
+        {
+          "type": "string",
+          "name": "name",
+          "description": "<p>Name of the issue type.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "boolean",
+          "name": "is_enabled",
+          "description": "<p>Whether or not the issue type is enabled.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string or null",
+          "name": "description",
+          "description": "<p>Description of the issue type.</p>"
+        },
+        {
+          "type": "string or null",
+          "name": "color",
+          "description": "<p>Color for the issue type.</p>",
+          "enum": [
+            "gray",
+            "blue",
+            "green",
+            "yellow",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            null
+          ]
+        }
+      ],
+      "descriptionHTML": "<p>Creates a new issue type for the authenticated user's personal account.</p>\n<p>OAuth app tokens and personal access tokens (classic) need the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "name": "Epic",
+              "description": "An issue type for a multi-week tracking of work",
+              "is_enabled": true,
+              "color": "green"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": {
+              "id": 410,
+              "node_id": "IT_kwDNAd3NAZo",
+              "name": "Task",
+              "description": "A specific piece of work",
+              "color": "gray",
+              "created_at": "2024-12-11T14:39:09Z",
+              "updated_at": "2024-12-11T14:39:09Z",
+              "is_enabled": true
+            },
+            "schema": {
+              "title": "Issue Type",
+              "description": "The type assigned to the issue. This is only present for issues in repositories where issue types are supported.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The unique identifier of the issue type."
+                },
+                "node_id": {
+                  "type": "string",
+                  "description": "The node identifier of the issue type."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The name of the issue type."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The description of the issue type."
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The color of the issue type.",
+                  "enum": [
+                    "gray",
+                    "blue",
+                    "green",
+                    "yellow",
+                    "orange",
+                    "red",
+                    "pink",
+                    "purple",
+                    null
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "The time the issue type created.",
+                  "format": "date-time"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "The time the issue type last updated.",
+                  "format": "date-time"
+                },
+                "is_enabled": {
+                  "type": "boolean",
+                  "description": "The enabled state of the issue type."
+                }
+              },
+              "required": [
+                "id",
+                "node_id",
+                "name",
+                "description"
+              ]
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Types\" user permissions": "write"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "put",
+      "requestPath": "/user/issue-types/{issue_type_id}",
+      "title": "Update an issue type",
+      "category": "users",
+      "subcategory": "issue-types",
+      "parameters": [
+        {
+          "name": "issue_type_id",
+          "description": "<p>The unique identifier of the issue type.</p>",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "bodyParameters": [
+        {
+          "type": "string",
+          "name": "name",
+          "description": "<p>Name of the issue type.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "boolean",
+          "name": "is_enabled",
+          "description": "<p>Whether or not the issue type is enabled.</p>",
+          "isRequired": true
+        },
+        {
+          "type": "string or null",
+          "name": "description",
+          "description": "<p>Description of the issue type.</p>"
+        },
+        {
+          "type": "string or null",
+          "name": "color",
+          "description": "<p>Color for the issue type.</p>",
+          "enum": [
+            "gray",
+            "blue",
+            "green",
+            "yellow",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            null
+          ]
+        }
+      ],
+      "descriptionHTML": "<p>Updates an issue type for the authenticated user.</p>\n<p>The authenticated user must own the issue type. OAuth app tokens and personal access tokens (classic)\nneed the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "contentType": "application/json",
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "bodyParameters": {
+              "name": "Epic",
+              "description": "An issue type for a multi-week tracking of work",
+              "is_enabled": true,
+              "color": "green"
+            },
+            "parameters": {
+              "issue_type_id": "ISSUE_TYPE_ID"
+            }
+          },
+          "response": {
+            "statusCode": "200",
+            "contentType": "application/json",
+            "description": "<p>Response</p>",
+            "example": {
+              "id": 410,
+              "node_id": "IT_kwDNAd3NAZo",
+              "name": "Task",
+              "description": "A specific piece of work",
+              "color": "gray",
+              "created_at": "2024-12-11T14:39:09Z",
+              "updated_at": "2024-12-11T14:39:09Z",
+              "is_enabled": true
+            },
+            "schema": {
+              "title": "Issue Type",
+              "description": "The type assigned to the issue. This is only present for issues in repositories where issue types are supported.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The unique identifier of the issue type."
+                },
+                "node_id": {
+                  "type": "string",
+                  "description": "The node identifier of the issue type."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The name of the issue type."
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The description of the issue type."
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The color of the issue type.",
+                  "enum": [
+                    "gray",
+                    "blue",
+                    "green",
+                    "yellow",
+                    "orange",
+                    "red",
+                    "pink",
+                    "purple",
+                    null
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "The time the issue type created.",
+                  "format": "date-time"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "The time the issue type last updated.",
+                  "format": "date-time"
+                },
+                "is_enabled": {
+                  "type": "boolean",
+                  "description": "The enabled state of the issue type."
+                }
+              },
+              "required": [
+                "id",
+                "node_id",
+                "name",
+                "description"
+              ]
+            }
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "200",
+          "description": "<p>OK</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Types\" user permissions": "write"
+          }
+        ]
+      }
+    },
+    {
+      "serverUrl": "https://api.github.com",
+      "verb": "delete",
+      "requestPath": "/user/issue-types/{issue_type_id}",
+      "title": "Delete an issue type",
+      "category": "users",
+      "subcategory": "issue-types",
+      "parameters": [
+        {
+          "name": "issue_type_id",
+          "description": "<p>The unique identifier of the issue type.</p>",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "bodyParameters": [],
+      "descriptionHTML": "<p>Deletes an issue type for the authenticated user.</p>\n<p>The authenticated user must own the issue type. OAuth app tokens and personal access tokens (classic)\nneed the <code>user</code> scope to use this endpoint.</p>",
+      "codeExamples": [
+        {
+          "request": {
+            "description": "Example",
+            "acceptHeader": "application/vnd.github.v3+json",
+            "parameters": {
+              "issue_type_id": "ISSUE_TYPE_ID"
+            }
+          },
+          "response": {
+            "statusCode": "204",
+            "description": "<p>Response</p>"
+          }
+        }
+      ],
+      "statusCodes": [
+        {
+          "httpStatusCode": "204",
+          "description": "<p>No Content</p>"
+        },
+        {
+          "httpStatusCode": "404",
+          "description": "<p>Resource not found</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
+        }
+      ],
+      "previews": [],
+      "progAccess": {
+        "userToServerRest": true,
+        "serverToServer": false,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"Issue Types\" user permissions": "write"
+          }
+        ]
       }
     }
   ],

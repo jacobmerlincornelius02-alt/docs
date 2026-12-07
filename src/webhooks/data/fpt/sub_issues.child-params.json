@@ -62,6 +62,31 @@
         "isRequired": true
       },
       {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
+      },
+      {
         "type": "string or null",
         "name": "state_reason",
         "description": "<p>The reason for the current state</p>",
@@ -1710,7 +1735,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -2393,6 +2418,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -2437,6 +2475,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -3198,7 +3241,7 @@
       {
         "type": "string",
         "name": "temp_clone_token",
-        "description": ""
+        "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
       },
       {
         "type": "boolean",
@@ -3390,6 +3433,31 @@
         "name": "state",
         "description": "<p>State of the issue; either 'open' or 'closed'</p>",
         "isRequired": true
+      },
+      {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
       },
       {
         "type": "string or null",
@@ -5040,7 +5108,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -5723,6 +5791,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -5767,6 +5848,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -5910,6 +5996,31 @@
         "isRequired": true
       },
       {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
+      },
+      {
         "type": "string or null",
         "name": "state_reason",
         "description": "<p>The reason for the current state</p>",
@@ -7558,7 +7669,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -8241,6 +8352,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -8285,6 +8409,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -9046,7 +9175,7 @@
       {
         "type": "string",
         "name": "temp_clone_token",
-        "description": ""
+        "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
       },
       {
         "type": "boolean",
@@ -9238,6 +9367,31 @@
         "name": "state",
         "description": "<p>State of the issue; either 'open' or 'closed'</p>",
         "isRequired": true
+      },
+      {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
       },
       {
         "type": "string or null",
@@ -10888,7 +11042,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -11571,6 +11725,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -11615,6 +11782,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -11758,6 +11930,31 @@
         "isRequired": true
       },
       {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
+      },
+      {
         "type": "string or null",
         "name": "state_reason",
         "description": "<p>The reason for the current state</p>",
@@ -13406,7 +13603,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -14089,6 +14286,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -14133,6 +14343,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -14894,7 +15109,7 @@
       {
         "type": "string",
         "name": "temp_clone_token",
-        "description": ""
+        "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
       },
       {
         "type": "boolean",
@@ -15086,6 +15301,31 @@
         "name": "state",
         "description": "<p>State of the issue; either 'open' or 'closed'</p>",
         "isRequired": true
+      },
+      {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
       },
       {
         "type": "string or null",
@@ -16736,7 +16976,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -17419,6 +17659,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -17463,6 +17716,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -17606,6 +17864,31 @@
         "isRequired": true
       },
       {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
+      },
+      {
         "type": "string or null",
         "name": "state_reason",
         "description": "<p>The reason for the current state</p>",
@@ -19254,7 +19537,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -19937,6 +20220,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -19981,6 +20277,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",
@@ -20742,7 +21043,7 @@
       {
         "type": "string",
         "name": "temp_clone_token",
-        "description": ""
+        "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
       },
       {
         "type": "boolean",
@@ -20934,6 +21235,31 @@
         "name": "state",
         "description": "<p>State of the issue; either 'open' or 'closed'</p>",
         "isRequired": true
+      },
+      {
+        "type": "object or null",
+        "name": "status",
+        "description": "<p>The status of the issue, or <code>null</code> if it has none. Issue statuses are in public preview and subject to change.</p>",
+        "childParamsGroups": [
+          {
+            "type": "integer",
+            "name": "id",
+            "description": "<p>The stable identifier of the planning status.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "description": "<p>The display name of the planning status, which may change in the future.</p>",
+            "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "category",
+            "description": "<p>A stable identifier for the category, such as <code>backlog</code>, <code>planned</code>, <code>started</code>, <code>completed</code>, <code>not_planned</code> or <code>duplicate</code>. Clients should expect new keys to be added.</p>",
+            "isRequired": true
+          }
+        ]
       },
       {
         "type": "string or null",
@@ -22584,7 +22910,7 @@
           {
             "type": "string",
             "name": "temp_clone_token",
-            "description": ""
+            "description": "<p>When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.</p>"
           },
           {
             "type": "boolean",
@@ -23267,6 +23593,19 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "object or null",
+            "name": "minimized",
+            "description": "<p>Details about why an issue comment was minimized.</p>",
+            "childParamsGroups": [
+              {
+                "type": "string or null",
+                "name": "reason",
+                "description": "<p>The reason the comment was minimized.</p>",
+                "isRequired": true
+              }
+            ]
           }
         ]
       },
@@ -23311,6 +23650,11 @@
             "name": "issue_field_id",
             "description": "<p>Unique identifier for the issue field.</p>",
             "isRequired": true
+          },
+          {
+            "type": "string",
+            "name": "issue_field_name",
+            "description": "<p>The human-readable name of the issue field.</p>"
           },
           {
             "type": "string",

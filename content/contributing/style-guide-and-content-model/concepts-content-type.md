@@ -28,6 +28,7 @@ For the conceptual content template, see [AUTOTITLE](/contributing/writing-for-g
 * Describe in plain language what the feature, product, or topic is.
 * Describe its purpose and why it’s useful to the reader.
 * Share use cases or examples.
+* End with one clear next step, usually a link to the related procedure. For example, an "About pull requests" article points to "Creating a pull request." Place it where the reader is ready to act, typically at the end of the article.
 
 ## Titles for conceptual content
 
@@ -42,7 +43,7 @@ Headers of conceptual sections in articles start with "About [subject]”.
 
 * Conceptual articles
   * [About GitHub Sponsors](/free-pro-team@latest/sponsors/getting-started-with-github-sponsors/about-github-sponsors)
-  * [About Enterprise accounts](/enterprise-cloud@latest/admin/overview/about-enterprise-accounts)
+  * [About Enterprise accounts](/enterprise-cloud@latest/admin/concepts/enterprise-fundamentals/enterprise-accounts)
 * Conceptual sections within other articles
-  * "About security policies" in [AUTOTITLE](/code-security/getting-started/adding-a-security-policy-to-your-repository#about-security-policies)
-  * "About maintenance mode" in [AUTOTITLE](/enterprise-server@latest/admin/configuration/enabling-and-scheduling-maintenance-mode#about-maintenance-mode)
+  * "About security policies" in [AUTOTITLE](/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file#about-security-policies)
+  * "About maintenance mode" in [AUTOTITLE](/enterprise-server@latest/admin/administering-your-instance/configuring-maintenance-mode/enabling-and-scheduling-maintenance-mode#about-maintenance-mode)

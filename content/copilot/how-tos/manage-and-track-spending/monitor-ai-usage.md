@@ -10,20 +10,23 @@ category:
   - Configure Copilot
 ---
 
-You can track your monthly usage of {% data variables.product.prodname_ai_credits_short %} to help you get the most value from your {% data variables.product.prodname_copilot_short %} plan.
+You can track your monthly usage of {% data variables.product.prodname_ai_credits_short %} to help you get the most value from your {% data variables.product.prodname_copilot_short %} plan. How to view your usage depends on the {% data variables.product.prodname_copilot_short %} plan you are on.
 
-## Viewing usage in {% data variables.product.prodname_dotcom_the_website %}
+## For {% data variables.copilot.copilot_business_short %} or {% data variables.copilot.copilot_enterprise_short %} users
 
-There are several ways to view your {% data variables.product.prodname_ai_credits_short %} usage in {% data variables.product.prodname_dotcom_the_website %}.
+If you access {% data variables.product.prodname_copilot_short %} through a {% data variables.copilot.copilot_business_short %} or {% data variables.copilot.copilot_enterprise_short %} plan, you can see your individual {% data variables.product.prodname_ai_credits_short %} consumption under the {% data variables.product.prodname_copilot_short %} settings page.
 
-### Viewing an overview in your Billing and licensing settings
+{% data reusables.copilot.your-copilot %}
+1. Under **Usage**, review **Usage this cycle** to see your {% data variables.product.prodname_ai_credit_singular %} consumption for the current billing period.
+   * If a user-level budget has been set, the card shows credits consumed out of your budget total (for example, "450 / 1,000 {% data variables.product.prodname_ai_credits_short %} used").
+   * If no user-level budget applies to you, the card shows the total number of {% data variables.product.prodname_ai_credits_short %} you have consumed this cycle (for example, "100 {% data variables.product.prodname_ai_credits_short %} used").
 
-You can view an overview of your {% data variables.product.prodname_ai_credits_short %} usage at any time in your "Billing and licensing" settings on {% data variables.product.prodname_dotcom_the_website %}.
+> [!NOTE]
+> {% data reusables.copilot.request-ai-credit-allocation-increase %}
 
-{% data reusables.user-settings.access_billing_settings_url %} 
-1. Scroll down to the "Metered usage" area and click {% octicon "copilot" aria-hidden="true" aria-label="copilot" %} **{% data variables.product.prodname_copilot_short %}** to show only your {% data variables.product.prodname_copilot_short %} use.
+## For {% data variables.copilot.copilot_individuals_short %} users
 
-### Viewing detailed analytics of your AI usage
+If you're on a {% data variables.copilot.copilot_individuals_short %} plan, you can see your individual {% data variables.product.prodname_ai_credits_short %} consumption on the **AI usage** page, under "Billing and licensing" settings.
 
 {% data reusables.user-settings.access_billing_settings_url %}
 1. In the side bar, click **AI usage**.
@@ -34,9 +37,19 @@ You can view an overview of your {% data variables.product.prodname_ai_credits_s
    * A chart showing which **models** you've used.
    * A breakdown of the models used, the credits consumed per model, and the cost.
 
+> [!NOTE]
+> This view is only available to users on a {% data variables.copilot.copilot_individuals_short %} plan.
+
+Alternatively, you can view your usage under the {% data variables.product.prodname_copilot_short %} settings page.
+
+{% data reusables.copilot.your-copilot %}
+1. Under "Usage", you can see your {% data variables.product.prodname_ai_credit_singular %} consumption for the current billing period.
+
 ### Downloading a usage report
 
 For details on how to request a usage report, see [AUTOTITLE](/billing/how-tos/products/view-productlicense-use#downloading-usage-reports).
+
+The **AI usage** page shows credits consumed and costs by model. However, you generally cannot trace consumed credits to specific prompts, sessions, or exact features at a per-request level.
 
 ## Viewing usage in your IDE
 
@@ -49,3 +62,8 @@ You can access usage information in the following IDEs.
 * **In JetBrains IDEs**, click the {% data variables.product.prodname_copilot_short %} icon ({% octicon "copilot" aria-hidden="true" aria-label="copilot" %}) in the status bar, then select **View quota usage**.
 * **In Xcode**, click the {% data variables.product.prodname_copilot_short %} icon ({% octicon "copilot" aria-hidden="true" aria-label="copilot" %}) in the menu bar.
 * **In Eclipse**, click the {% data variables.product.prodname_copilot_short %} icon ({% octicon "copilot" aria-hidden="true" aria-label="copilot" %}) in the status bar at the bottom of Eclipse.
+
+## Next steps
+
+* For guidance on how to optimize your usage and reduce spend, including how to set session limits to cap spend for agent tasks, see [AUTOTITLE](/copilot/tutorials/optimize-ai-usage).
+* To set up a personal budget for your overall consumption of {% data variables.product.prodname_ai_credits %}, see [AUTOTITLE](/billing/how-tos/set-up-budgets#managing-budgets-for-your-personal-account).
